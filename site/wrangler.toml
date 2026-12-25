@@ -6,8 +6,10 @@ pages_build_output_dir = "."
 WAFFO_ENVIRONMENT = "test"
 WAFFO_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"
 WAFFO_TEST_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"
+GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 # WAFFO_MERCHANT_ID: plain var set in Pages dashboard (per-merchant).
 # WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY / ADMIN_SETUP_TOKEN: Pages secrets, never in code.
+# GOOGLE_CLIENT_SECRET / SESSION_SECRET: Pages secrets, never in code.
 
 [[kv_namespaces]]
 binding = "WG_KV"
