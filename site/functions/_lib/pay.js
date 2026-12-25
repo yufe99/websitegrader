@@ -10,6 +10,7 @@
 // WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY (Pages secret, never in
 // code); WAFFO_MERCHANT_ID + WAFFO_STORE_ID are plain vars.
 import { parseSiteUrl, runDiagnosis } from "./diagnose-core.js";
+import { readSession, loadUser, userKey, kvPut as authKvPut, accountSummary } from "./auth.js";
 
 export const SITE_ORIGIN = "https://websitegrader.online";
 const WAFFO_SUCCESS_URL = `${SITE_ORIGIN}/report/`;
@@ -157,7 +158,9 @@ export async function waffoCheckout(request, env) {
   if (tier === "single" && !host) return json({ error: "site_required", hint: "Run the free preview first, then unlock that site's report." }, 400);
   const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
   const accessToken = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, "");
+  const session = await readSession(request, env).catch(() => null);
   const order = { id: orderId, email, tier, host, runId, amount: TIERS[tier].amount,
+    claimed_by: session ? session.email : null,
     token_hash: await sha256hex(accessToken), status: "pending",
     environment: mode.environment, test_mode: mode.test, created_at: new Date().toISOString() };
   await kvPut(env, `waffo:order:${orderId}`, order);
@@ -172,6 +175,11 @@ export async function waffoCheckout(request, env) {
     return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
   order.waffo_session_id = d.sessionId || null;
   await kvPut(env, `waffo:order:${orderId}`, order);
+  if (session) {
+    const user = await loadUser(env, session.email);
+    user.orders = Array.isArray(user.orders) ? user.orders : [];
+    if (!user.orders.includes(orderId)) { user.orders.push(orderId); await authKvPut(env, userKey(user.email), user); }
+  }
   return json({ checkout_url: checkoutUrl, order_id: orderId, access_token: accessToken,
     tier, environment: mode.environment, test_mode: mode.test });
 }
@@ -259,12 +267,19 @@ export async function waffoWebhook(request, env) {
 // --- Paid report access -----------------------------------------------------
 async function authedOrder(request, env, body) {
   const url = new URL(request.url);
-  const orderId = (body && body.order_id) || url.searchParams.get("order_id") || "";
+  let orderId = (body && body.order_id) || url.searchParams.get("order_id") || "";
   const token = (body && body.access_token) || url.searchParams.get("access_token") || "";
-  if (!orderId || !token) return null;
+  const session = await readSession(request, env).catch(() => null);
+  if (!orderId && session) {
+    const summary = await accountSummary(env, await loadUser(env, session.email));
+    orderId = summary.order_id || "";
+  }
+  if (!orderId) return null;
   const order = await kvJson(env, `waffo:order:${orderId}`).catch(() => null);
-  if (!order || order.token_hash !== await sha256hex(String(token))) return null;
-  return order;
+  if (!order) return null;
+  if (token && order.token_hash === await sha256hex(String(token))) return order;
+  if (session && order.claimed_by === session.email) return order;
+  return null;
 }
 function entitlementView(order) {
   const e = order.entitlement || null;
