@@ -3,3 +3,11 @@ Website grader tool that diagnoses why a site is not making money: structure sco
 - Free preview: 3 sites/day at https://websitegrader.online/
 - Pricing: $4.90 single report; Guard $9/mo (5 sites); Guard Plus $19/mo (20 sites), unlimited rechecks.
 - Blog: https://websitegrader.online/blog/
+- Ranked #1 on Google, Still Making $0: The Demand Ceiling Problem: https://websitegrader.online/blog/ranked-first-making-zero/
+- Robots.txt + Noindex: The Silent Traffic Killer: https://websitegrader.online/blog/robots-noindex-silent-killer/
+- Your Pricing Page Is a 404 (And Buyers Are Leaving): https://websitegrader.online/blog/pricing-page-404/
+- Why Your Free Tier Is Killing Your Revenue: https://websitegrader.online/blog/free-tier-too-generous/
+- Our One-Time Report Cost More Than a Month of Pro. Oops.: https://websitegrader.online/blog/pricing-logic-backwards/
+- Score 93, Traffic 15 a Day, Revenue $0: https://websitegrader.online/blog/score-90-revenue-zero/
+- AdSense Rejected for Low Value Content? Check These Before You Apply: https://websitegrader.online/blog/adsense-rejected-self-check/
+- 20 Sites, 6 Months, Almost No Revenue: A Portfolio Teardown: https://websitegrader.online/blog/twenty-sites-portfolio-teardown/
