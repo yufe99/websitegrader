@@ -19,13 +19,58 @@ main{max-width:1120px;margin:auto;padding:36px 20px 70px}h1{font-size:clamp(30px
 .tool form{display:flex;gap:10px;flex-wrap:wrap}.tool input{flex:1;min-width:240px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#0a100d;color:var(--ink);font-size:16px}
 .btn{background:var(--acc);color:#06230f;border:0;padding:14px 22px;border-radius:12px;font-weight:800;cursor:pointer;font-size:16px;text-decoration:none;display:inline-block}
 .btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-.office{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
-.worker{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;position:relative}
-.worker .face{font-size:34px;line-height:1}.worker b{display:block;margin-top:6px}.worker small{color:var(--mut)}
-.bubble{min-height:44px;font-size:13px;color:var(--acc2);margin-top:8px}
-.worker.working{animation:bob .5s infinite alternate;border-color:var(--acc)}
-.worker.done{border-color:var(--acc)}.worker.done:after{content:"✓";position:absolute;top:8px;right:10px;color:var(--acc);font-weight:900}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.office{position:relative;margin:22px 0 6px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#1a2a20 0 62%,#14211a 62% 100%)}
+.office .wall{position:relative;height:64px;border-bottom:3px solid #24382c;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px)}
+.office .sign{position:absolute;left:16px;top:14px;font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#101b14}
+.office .clock{position:absolute;right:18px;top:8px;width:46px;height:46px}
+.office .clock .hand{transform-origin:23px 23px}
+.office .poster{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12px;color:var(--acc2);border:1px dashed #4a5d3a;border-radius:6px;padding:4px 10px;background:#16211b;white-space:nowrap}
+.office .coffee{position:absolute;right:78px;top:16px;font-size:24px}
+.office .coffee i{position:absolute;left:8px;top:-9px;width:4px;height:10px;border-radius:4px;background:rgba(238,247,241,.55);animation:steam 2.2s infinite}
+.office .coffee i+i{left:16px;animation-delay:1.1s}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.8}100%{transform:translateY(-7px);opacity:0}}
+.office .plant{position:absolute;left:14px;bottom:8px;font-size:26px;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.desks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:34px 14px 16px}
+.worker{position:relative;text-align:center;padding:6px 2px 10px;border-radius:14px;transition:background .3s}
+.worker svg{width:100%;max-width:118px;height:auto;display:block;margin:auto}
+.worker b{display:block;font-size:15px}.worker small{color:var(--mut);font-size:12px;line-height:1.35;display:block}
+.bubble{position:absolute;left:50%;bottom:calc(100% - 26px);transform:translateX(-50%) scale(.85);width:max-content;max-width:170px;background:#f4fbf6;color:#17301f;font-size:12.5px;font-weight:600;line-height:1.4;border-radius:12px;padding:7px 10px;opacity:0;pointer-events:none;transition:.25s;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#f4fbf6;border-bottom:0}
+.bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+.worker .prop{transform-box:fill-box;transform-origin:center}
+.worker[data-role="maya"] .prop{animation:sweep 3.2s ease-in-out infinite}
+@keyframes sweep{0%,100%{transform:translate(-7px,2px) rotate(-8deg)}50%{transform:translate(9px,-4px) rotate(10deg)}}
+.worker[data-role="bo"] .prop{animation:slam 2.8s ease-in-out infinite}
+@keyframes slam{0%,55%,100%{transform:translateY(-9px) rotate(-6deg)}68%,80%{transform:translateY(3px) rotate(0)}}
+.worker[data-role="pip"] .prop{animation:scrollp 1.6s ease-in-out infinite}
+@keyframes scrollp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.worker[data-role="pip"] .feed{animation:feed 1.6s linear infinite}
+@keyframes feed{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.worker[data-role="vera"] .key{animation:tap 1.1s steps(1) infinite}
+.worker[data-role="vera"] .key:nth-child(2){animation-delay:.35s}.worker[data-role="vera"] .key:nth-child(3){animation-delay:.7s}
+@keyframes tap{0%,60%{fill:#2a3d31}20%{fill:var(--acc2)}}
+.worker[data-role="chen"] .bead{animation:bead 2.4s ease-in-out infinite}
+.worker[data-role="chen"] .bead.b2{animation-delay:.8s}.worker[data-role="chen"] .bead.b3{animation-delay:1.6s}
+@keyframes bead{0%,100%{transform:translateX(0)}50%{transform:translateX(11px)}}
+.worker[data-role="ada"] .prop{animation:point 2.6s ease-in-out infinite;transform-origin:0 100%}
+@keyframes point{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg)}}
+.worker[data-role="ada"] .pin{animation:pinp 1.8s ease-in-out infinite}
+@keyframes pinp{0%,100%{opacity:.35}50%{opacity:1}}
+.worker .head{animation:nod 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+.worker:nth-child(2) .head{animation-delay:.7s}.worker:nth-child(3) .head{animation-delay:1.4s}.worker:nth-child(4) .head{animation-delay:2.1s}.worker:nth-child(5) .head{animation-delay:2.8s}.worker:nth-child(6) .head{animation-delay:3.5s}
+@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(1px)}}
+.worker.working{background:rgba(55,214,122,.1);outline:1px solid var(--acc)}
+.worker.working svg{animation:bob .45s infinite alternate}
+.worker.working .prop,.worker.working .feed,.worker.working .bead{animation-duration:.7s}
+.worker.done:after{content:"✓";position:absolute;top:2px;right:8px;color:var(--acc);font-weight:900;font-size:18px}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.stamp{position:absolute;right:22px;bottom:76px;border:4px solid var(--acc);color:var(--acc);font-weight:900;letter-spacing:.12em;border-radius:10px;padding:6px 14px;transform:rotate(-12deg) scale(2.4);opacity:0;pointer-events:none;z-index:4;background:rgba(13,21,18,.55)}
+.stamp.hit{animation:stampin .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampin{to{transform:rotate(-12deg) scale(1);opacity:1}}
+@media(max-width:900px){.desks{grid-template-columns:repeat(3,1fr)}.office .poster{display:none}}
+@media(max-width:520px){.desks{grid-template-columns:repeat(2,1fr);padding-top:30px}.office .coffee{display:none}}
+@media(prefers-reduced-motion:reduce){.office *{animation:none!important}}
 .score{font-size:64px;font-weight:900;color:var(--acc)}.lock{background:#0a100d;border:1px dashed var(--line);border-radius:14px;padding:18px;margin-top:14px}
 .price{font-size:42px;font-weight:900}.best{outline:2px solid var(--acc);position:relative}.badge{position:absolute;top:-12px;right:16px;background:var(--acc);color:#06230f;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px}
 footer{border-top:1px solid var(--line);color:var(--mut)}footer .nav a{font-size:14px}
@@ -34,13 +79,45 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);pad
 """
 
 JS="""
-const workers=[["Maya","Demand Scout","🔭","Checking if anyone searches for this…"],["Bo","Index Inspector","🕵️","Crawling robots & sitemap…"],["Pip","First-Screen Tester","📱","Can a visitor act in 5 seconds?"],["Vera","Monetization Auditor","🧮","Where does the money leak?"],["Old Chen","Cost Accountant","🧾","Free tier too generous?"],["Ada","Portfolio Strategist","🗺️","Save, cut, or pivot?"]];
+const ZH=document.documentElement.lang.startsWith('zh');
+const SKIN=['#f2c79b','#c98d5e','#f7d7b5','#e8b48c','#d9a06b','#f2c79b'];
+const workers=[
+{role:'maya',name:ZH?'梅娅':'Maya',job:ZH?'需求侦察':'Demand Scout',shirt:'#37d67a',hair:'#3a2a1c',work:ZH?'查查有没有人搜这个…':'Checking if anyone searches for this…',idle:ZH?['天花板先测，再谈努力。','竞品全免费？那要小心了。','量小不可怕，没人付费才可怕。']:['Ceiling first, effort second.','All rivals free? Careful.','Small volume is fine. No payers is not.']},
+{role:'bo',name:ZH?'包探长':'Bo',job:ZH?'收录巡查':'Index Inspector',shirt:'#5aa9e6',hair:'#222',work:ZH?'爬 robots 和 sitemap…':'Crawling robots & sitemap…',idle:ZH?['robots 和 noindex 别打架。','sitemap 里没有的页，等于不存在。','证据说话，不猜。']:['Robots and noindex must not fight.','Not in the sitemap? Barely exists.','Evidence first. No guessing.']},
+{role:'pip',name:ZH?'皮皮':'Pip',job:ZH?'首屏测试':'First-Screen Tester',shirt:'#ffd166',hair:'#6b3a1f',work:ZH?'访客 5 秒能动手吗？':'Can a visitor act in 5 seconds?',idle:ZH?['工具框埋页底？划走。','首屏没按钮，等于没开门。','手机上先看一遍。']:['Tool buried at the bottom? Swipe.','No first-screen button, no entry.','Check it on a phone first.']},
+{role:'vera',name:ZH?'薇拉':'Vera',job:ZH?'变现审计':'Monetization Auditor',shirt:'#ff9f7a',hair:'#40260f',work:ZH?'钱从哪漏的？':'Where does the money leak?',idle:ZH?['定价页 404 是最贵的 404。','价格藏起来，买家就走了。','结账还开着 test 模式？']:['A pricing 404 is the priciest 404.','Hide the price, lose the buyer.','Checkout still in test mode?']},
+{role:'chen',name:ZH?'陈会计':'Old Chen',job:ZH?'成本核算':'Cost Accountant',shirt:'#b8a7e8',hair:'#888',work:ZH?'免费额度是不是太慷慨？':'Free tier too generous?',idle:ZH?['免费够用，就没人付费。','算盘一拨，账就清楚了。','API 成本别白送。']:['If free suffices, nobody pays.','One abacus pass, clear ledger.','Do not give away API cost.']},
+{role:'ada',name:ZH?'艾达将军':'Ada',job:ZH?'组合战略':'Portfolio Strategist',shirt:'#e86a92',hair:'#1c1c22',work:ZH?'救、砍，还是改方向？':'Save, cut, or pivot?',idle:ZH?['先分诊，再开药。','砍掉的站，也是止损。','二十个站，一张地图。']:['Triage first, treatment second.','Cutting a site is also saving.','Twenty sites, one map.']}];
+function propSVG(role){
+if(role==='maya')return '<g class="prop"><circle cx="86" cy="52" r="13" fill="rgba(160,220,255,.28)" stroke="#cfe9ff" stroke-width="4"/><line x1="95" y1="62" x2="108" y2="78" stroke="#c98d5e" stroke-width="6" stroke-linecap="round"/></g>';
+if(role==='bo')return '<rect x="66" y="76" width="42" height="10" rx="2" fill="#f4fbf6"/><g class="prop"><rect x="76" y="58" width="22" height="10" rx="3" fill="#8a5a33"/><rect x="84" y="46" width="7" height="14" fill="#c98d5e"/><rect x="73" y="68" width="28" height="7" rx="2" fill="#e05252"/></g>';
+if(role==='pip')return '<g class="prop"><rect x="74" y="34" width="26" height="48" rx="5" fill="#101b14" stroke="#5aa9e6" stroke-width="3"/><clipPath id="ph"><rect x="77" y="40" width="20" height="34"/></clipPath><g clip-path="url(#ph)"><g class="feed"><rect x="79" y="42" width="16" height="6" rx="2" fill="#37d67a"/><rect x="79" y="51" width="16" height="6" rx="2" fill="#ffd166"/><rect x="79" y="60" width="16" height="6" rx="2" fill="#5aa9e6"/><rect x="79" y="69" width="16" height="6" rx="2" fill="#e86a92"/></g></g></g>';
+if(role==='vera')return '<g class="prop"><rect x="68" y="44" width="38" height="44" rx="5" fill="#101b14" stroke="#ffd166" stroke-width="3"/><rect x="73" y="49" width="28" height="9" rx="2" fill="#cfe9d8"/><g><rect class="key" x="74" y="63" width="7" height="6" rx="1"/><rect class="key" x="84" y="63" width="7" height="6" rx="1"/><rect class="key" x="94" y="63" width="7" height="6" rx="1"/></g><rect x="74" y="73" width="7" height="6" rx="1" fill="#2a3d31"/><rect x="84" y="73" width="7" height="6" rx="1" fill="#2a3d31"/><rect x="94" y="73" width="7" height="6" rx="1" fill="#37d67a"/></g>';
+if(role==='chen')return '<g class="prop"><rect x="62" y="48" width="52" height="40" rx="4" fill="none" stroke="#c98d5e" stroke-width="4"/><line x1="62" y1="61" x2="114" y2="61" stroke="#c98d5e" stroke-width="2"/><line x1="62" y1="74" x2="114" y2="74" stroke="#c98d5e" stroke-width="2"/><circle class="bead" cx="72" cy="61" r="5" fill="#ffd166"/><circle class="bead b2" cx="72" cy="74" r="5" fill="#37d67a"/><circle class="bead b3" cx="84" cy="61" r="5" fill="#e86a92"/></g>';
+return '<g><rect x="64" y="30" width="50" height="46" rx="4" fill="#17301f" stroke="#37d67a" stroke-width="3"/><path d="M70 66 Q84 44 96 56 T110 40" fill="none" stroke="#5aa9e6" stroke-width="3"/><circle class="pin" cx="82" cy="52" r="4" fill="#ffd166"/><circle class="pin" cx="102" cy="44" r="4" fill="#e05252"/></g><g class="prop"><line x1="62" y1="84" x2="88" y2="58" stroke="#f2c79b" stroke-width="7" stroke-linecap="round"/></g>'}
+function workerSVG(w,i){
+return `<svg viewBox="0 0 120 104" role="img" aria-label="${w.name}"><rect x="8" y="88" width="104" height="9" rx="3" fill="#3a2c1e"/><rect x="14" y="97" width="7" height="7" fill="#2c2117"/><rect x="99" y="97" width="7" height="7" fill="#2c2117"/>
+<path d="M22 90 Q24 62 46 60 Q68 62 70 90 Z" fill="${w.shirt}"/><g class="head"><circle cx="46" cy="40" r="19" fill="${SKIN[i]}"/><path d="M27 38 Q28 19 46 19 Q64 19 65 38 Q58 27 46 27 Q34 27 27 38Z" fill="${w.hair}"/><circle cx="39" cy="42" r="2.4" fill="#222"/><circle cx="53" cy="42" r="2.4" fill="#222"/><path d="M40 50 Q46 54 52 50" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="48" r="3.4" fill="rgba(255,140,140,.5)"/><circle cx="59" cy="48" r="3.4" fill="rgba(255,140,140,.5)"/></g>${propSVG(w.role)}</svg>`}
 const office=document.getElementById('office');
-if(office){office.innerHTML=workers.map((w,i)=>`<div class="worker" id="w${i}"><div class="face">${w[2]}</div><b>${w[0]}</b><small>${w[1]}</small><div class="bubble"></div></div>`).join('')}
-async function runDiag(e){e.preventDefault();const url=document.getElementById('url').value.trim();const out=document.getElementById('result');out.innerHTML='<p>Office is on it…</p>';
-workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker working';el.querySelector('.bubble').textContent=w[3]});
+let banterTimer=null,stageTimer=null;
+function say(i,text,hold){const el=document.getElementById('w'+i);if(!el)return;const b=el.querySelector('.bubble');b.textContent=text;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),hold||3400)}
+if(office){
+const now=new Date(),hh=(now.getHours()%12)*30+now.getMinutes()*.5,mm=now.getMinutes()*6;
+office.innerHTML=`<div class="wall"><span class="sign">${ZH?'诊断办公室':'DIAGNOSIS OFFICE'}</span><span class="poster">${ZH?'分数高 ≠ 赚钱':'SCORE ≠ REVENUE'}</span><span class="coffee">☕<i></i><i></i></span><svg class="clock" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#f4fbf6" stroke="#3a2c1e" stroke-width="3"/><line class="hand" x1="23" y1="23" x2="23" y2="12" stroke="#222" stroke-width="3.4" stroke-linecap="round" transform="rotate(${hh} 23 23)"/><line class="hand" x1="23" y1="23" x2="23" y2="8" stroke="#e05252" stroke-width="2.4" stroke-linecap="round" transform="rotate(${mm} 23 23)"/></svg></div>
+<div class="desks">${workers.map((w,i)=>`<div class="worker" id="w${i}" data-role="${w.role}"><div class="bubble"></div>${workerSVG(w,i)}<b>${w.name}</b><small>${w.job}</small></div>`).join('')}</div>
+<span class="plant">🪴</span><div class="stamp" id="stamp">${ZH?'已诊断':'DIAGNOSED'}</div>`;
+const idle=()=>{const i=Math.floor(Math.random()*6);say(i,Math.random()<.12?(ZH?'🥱 咖啡续上…':'🥱 More coffee…'):workers[i].idle[Math.floor(Math.random()*3)])};
+setTimeout(idle,900);banterTimer=setInterval(idle,4600)}
+async function runDiag(e){e.preventDefault();const url=document.getElementById('url').value.trim();const out=document.getElementById('result');out.innerHTML=ZH?'<p>办公室开工了…</p>':'<p>Office is on it…</p>';
+clearInterval(banterTimer);const stamp=document.getElementById('stamp');if(stamp)stamp.classList.remove('hit');
+let stage=0;const activate=()=>{workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker'+(i===stage?' working':'')});say(stage,workers[stage].work,2600);stage=(stage+1)%6};
+activate();stageTimer=setInterval(activate,1500);
 try{const r=await fetch('/api/diagnose',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();
-workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done';el.querySelector('.bubble').textContent=d.quips&&d.quips[i]?d.quips[i]:'Done.'});
+clearInterval(stageTimer);
+workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done'});
+if(stamp&&r.ok)setTimeout(()=>stamp.classList.add('hit'),250);
+say(5,r.ok?(ZH?'判决如下，盖章！':'Verdict below. Stamped!'):(ZH?'这站查不了，看下面。':'Cannot check that one — see below.'),4200);
+setTimeout(()=>say(0,d.quips&&d.quips[0]?d.quips[0]:workers[0].idle[0]),1400);
 lastRun={runId:d.runId,host:d.host};if(!r.ok){out.innerHTML=`<div class="lock"><b>${d.error||'Could not diagnose that site.'}</b><p class="note">Free preview: 3 different sites per day. Rechecking the same site is free.</p></div>`;return}
 out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font-size:22px;color:var(--mut)">/100 structure</small></div>
 <p><span class="tag">Coverage ${d.coverage}% (public signals)</span> <span class="tag">Demand ceiling: ${d.ceiling.label}</span></p>
@@ -49,7 +126,7 @@ out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font
 <div class="lock"><b>${d.totalIssues-1>0?d.totalIssues-1+' more issues locked':'Full evidence locked'}</b>
 <p class="note">The full report includes every issue with evidence, fix work orders you can paste to your AI, and competitor ceiling data. Free checks only public structure; paid reports use demand data.</p>
 <p><button class="btn" onclick="checkout('single')">Unlock full report — $4.90</button> <button class="btn ghost" onclick="checkout('guard')">Become a Guard — $9/mo</button></p></div></div>`;
-}catch(err){out.innerHTML='<p>Network error. Try again.</p>'}}
+}catch(err){clearInterval(stageTimer);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
 const f=document.getElementById('diagform');if(f)f.addEventListener('submit',runDiag);
 let lastRun=null;
 async function checkout(tier){const email=prompt('Email for your report access:');if(!email)return;
@@ -165,8 +242,13 @@ for s,t,d,b in posts:
     art='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"Article","headline":t,"author":{"@type":"Organization","name":"Diagnosis Office"}})+'</script>'
     w(f"blog/{s}/index.html",page(t+" | Diagnosis Office",d,f"/blog/{s}/",f"<h1>{t}</h1>{b}",extra=art))
 
+TOOL_ZH="""<section class="tool" id="tool"><h2 style="margin-top:0">给你的站打分 — 免费预览</h2>
+<p class="note">每天 3 个不同站点，免登录。同站复测免费。你拿到结构分、需求天花板判定和头号问题；完整证据与修复工单在付费报告里。</p>
+<form id="diagform"><input id="url" type="text" placeholder="yoursite.com" required aria-label="网站地址"><button class="btn" type="submit">开始诊断</button></form>
+<div class="office" id="office"></div><div id="result"></div></section>"""
+
 zh=f"""<p class="tag">网站评分工具 · Diagnosis Office</p><h1>分数挺高，为什么不赚钱？</h1>
-<p class="lede">我们查的不是测速分，而是赚钱路径：需求天花板、定价结构、结账漏点、收录阻断，最后给救/砍/改方向的判决。</p>{TOOL}
+<p class="lede">我们查的不是测速分，而是赚钱路径：需求天花板、定价结构、结账漏点、收录阻断，最后给救/砍/改方向的判决。</p>{TOOL_ZH}
 <h2>定价</h2><p>免费每天 3 个站预览；单站完整报告 $4.90 一次性（30 天 2 次复测）；守卫 $9/月 5 站不限复检；守卫 Plus $19/月 20 站不限复检。</p>
 <p><a href="/pricing/">查看定价</a> · <a href="/blog/">博客</a></p>"""
 w("zh/index.html",page("网站评分工具 — 为什么你的站不赚钱？| Diagnosis Office","结构分、需求天花板判定、变现漏点与修复工单。免费预览每天 3 个站。","/zh/",zh,lang="zh-CN",extra=schema))
