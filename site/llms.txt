@@ -1,0 +1,5 @@
+# Diagnosis Office
+Website grader tool that diagnoses why a site is not making money: structure score, demand-ceiling verdict, monetization leaks, fix work orders.
+- Free preview: 3 sites/day at https://websitegrader.online/
+- Pricing: $4.90 single report; Guard $9/mo (5 sites); Guard Plus $19/mo (20 sites), unlimited rechecks.
+- Blog: https://websitegrader.online/blog/
