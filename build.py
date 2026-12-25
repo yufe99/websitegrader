@@ -17,104 +17,222 @@ main{max-width:1120px;margin:auto;padding:36px 20px 70px}h1{font-size:clamp(30px
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .tool{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin:26px 0}
 .tool form{display:flex;gap:10px;flex-wrap:wrap}.tool input{flex:1;min-width:240px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#0a100d;color:var(--ink);font-size:16px}
-.btn{background:var(--acc);color:#06230f;border:0;padding:14px 22px;border-radius:12px;font-weight:800;cursor:pointer;font-size:16px;text-decoration:none;display:inline-block}
-.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-.office{position:relative;margin:22px 0 6px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#1a2a20 0 62%,#14211a 62% 100%)}
-.office .wall{position:relative;height:64px;border-bottom:3px solid #24382c;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.025) 118px 120px)}
-.office .sign{position:absolute;left:16px;top:14px;font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--acc);border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#101b14}
-.office .clock{position:absolute;right:18px;top:8px;width:46px;height:46px}
-.office .clock .hand{transform-origin:23px 23px}
-.office .poster{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12px;color:var(--acc2);border:1px dashed #4a5d3a;border-radius:6px;padding:4px 10px;background:#16211b;white-space:nowrap}
-.office .coffee{position:absolute;right:78px;top:16px;font-size:24px}
-.office .coffee i{position:absolute;left:8px;top:-9px;width:4px;height:10px;border-radius:4px;background:rgba(238,247,241,.55);animation:steam 2.2s infinite}
-.office .coffee i+i{left:16px;animation-delay:1.1s}
-@keyframes steam{0%{transform:translateY(4px);opacity:0}40%{opacity:.8}100%{transform:translateY(-7px);opacity:0}}
-.office .plant{position:absolute;left:14px;bottom:8px;font-size:26px;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}
-@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-.desks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:34px 14px 16px}
-.worker{position:relative;text-align:center;padding:6px 2px 10px;border-radius:14px;transition:background .3s}
-.worker svg{width:100%;max-width:118px;height:auto;display:block;margin:auto}
-.worker b{display:block;font-size:15px}.worker small{color:var(--mut);font-size:12px;line-height:1.35;display:block}
-.bubble{position:absolute;left:50%;bottom:calc(100% - 26px);transform:translateX(-50%) scale(.85);width:max-content;max-width:170px;background:#f4fbf6;color:#17301f;font-size:12.5px;font-weight:600;line-height:1.4;border-radius:12px;padding:7px 10px;opacity:0;pointer-events:none;transition:.25s;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.bubble:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#f4fbf6;border-bottom:0}
-.bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
-.worker .prop{transform-box:fill-box;transform-origin:center}
-.worker[data-role="maya"] .prop{animation:sweep 3.2s ease-in-out infinite}
-@keyframes sweep{0%,100%{transform:translate(-7px,2px) rotate(-8deg)}50%{transform:translate(9px,-4px) rotate(10deg)}}
-.worker[data-role="bo"] .prop{animation:slam 2.8s ease-in-out infinite}
-@keyframes slam{0%,55%,100%{transform:translateY(-9px) rotate(-6deg)}68%,80%{transform:translateY(3px) rotate(0)}}
-.worker[data-role="pip"] .prop{animation:scrollp 1.6s ease-in-out infinite}
-@keyframes scrollp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.worker[data-role="pip"] .feed{animation:feed 1.6s linear infinite}
-@keyframes feed{from{transform:translateY(0)}to{transform:translateY(-9px)}}
-.worker[data-role="vera"] .key{animation:tap 1.1s steps(1) infinite}
-.worker[data-role="vera"] .key:nth-child(2){animation-delay:.35s}.worker[data-role="vera"] .key:nth-child(3){animation-delay:.7s}
-@keyframes tap{0%,60%{fill:#2a3d31}20%{fill:var(--acc2)}}
-.worker[data-role="chen"] .bead{animation:bead 2.4s ease-in-out infinite}
-.worker[data-role="chen"] .bead.b2{animation-delay:.8s}.worker[data-role="chen"] .bead.b3{animation-delay:1.6s}
-@keyframes bead{0%,100%{transform:translateX(0)}50%{transform:translateX(11px)}}
-.worker[data-role="ada"] .prop{animation:point 2.6s ease-in-out infinite;transform-origin:0 100%}
-@keyframes point{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg)}}
-.worker[data-role="ada"] .pin{animation:pinp 1.8s ease-in-out infinite}
-@keyframes pinp{0%,100%{opacity:.35}50%{opacity:1}}
-.worker .head{animation:nod 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
-.worker:nth-child(2) .head{animation-delay:.7s}.worker:nth-child(3) .head{animation-delay:1.4s}.worker:nth-child(4) .head{animation-delay:2.1s}.worker:nth-child(5) .head{animation-delay:2.8s}.worker:nth-child(6) .head{animation-delay:3.5s}
-@keyframes nod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg) translateY(1px)}}
-.worker.working{background:rgba(55,214,122,.1);outline:1px solid var(--acc)}
-.worker.working svg{animation:bob .45s infinite alternate}
-.worker.working .prop,.worker.working .feed,.worker.working .bead{animation-duration:.7s}
-.worker.done:after{content:"✓";position:absolute;top:2px;right:8px;color:var(--acc);font-weight:900;font-size:18px}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-.stamp{position:absolute;right:22px;bottom:76px;border:4px solid var(--acc);color:var(--acc);font-weight:900;letter-spacing:.12em;border-radius:10px;padding:6px 14px;transform:rotate(-12deg) scale(2.4);opacity:0;pointer-events:none;z-index:4;background:rgba(13,21,18,.55)}
-.stamp.hit{animation:stampin .45s cubic-bezier(.2,1.6,.4,1) forwards}
-@keyframes stampin{to{transform:rotate(-12deg) scale(1);opacity:1}}
-@media(max-width:900px){.desks{grid-template-columns:repeat(3,1fr)}.office .poster{display:none}}
-@media(max-width:520px){.desks{grid-template-columns:repeat(2,1fr);padding-top:30px}.office .coffee{display:none}}
+.btn{background:#147a3e;color:#fff;border:0;padding:14px 22px;border-radius:12px;font-weight:800;cursor:pointer;font-size:16px;text-decoration:none;display:inline-block}
+.btn:hover{background:#0f6633;color:#fff}
+.nav a.btn{color:#fff;font-weight:800}
+.tool input::placeholder{color:#93ac9c;opacity:1}
+.btn.ghost{background:transparent;color:#5eeaa0;border:1px solid #5eeaa0}
+.btn.ghost:hover{background:rgba(55,214,122,.12);color:#8ff5bb}
+.nav a.btn.ghost{color:#8ff5bb}
+/* ---- Diagnosis Office scene (ported from Space website-diagnosis-office) ---- */
+.office{--wall:#dce8d8;--floor:#e8cf9f;--wood:#c98d5e;--wood-dark:#a06a3f;--oink:#123332;--ored:#e4572e;--ogreen:#2e9e5b;--oamber:#e8a100;position:relative;margin:22px 0 6px;border:2px solid rgba(18,51,50,.7);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,var(--wall) 0,var(--wall) 72%,var(--floor) 72%,var(--floor) 100%);box-shadow:0 6px 0 rgba(18,51,50,.2);color:var(--oink);font-family:"Baloo 2",Inter,system-ui,sans-serif}
+.office .walldecor{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 24px;pointer-events:none}
+.office .whiteboard{border:4px solid #8a6a45;border-radius:6px;background:rgba(255,255,255,.92);padding:6px 12px;font-size:12px;font-weight:700;color:#38618c;box-shadow:0 2px 4px rgba(18,51,50,.2)}
+.office .whiteboard i{display:block;height:4px;border-radius:2px;margin-top:4px;background:rgba(228,87,46,.6);width:96px}
+.office .whiteboard i+i{background:rgba(56,97,140,.5);width:64px}
+.office .wallright{display:flex;align-items:flex-start;gap:16px}
+.office .window{position:relative;width:96px;height:64px;overflow:hidden;border:4px solid #8a6a45;border-radius:6px;background:#bfe3ea}
+.office .window .sun{position:absolute;right:8px;top:6px;width:24px;height:24px;border-radius:50%;background:#ffd23e}
+.office .window .hill{position:absolute;left:0;bottom:0;width:100%;height:20px;background:#7fb069;clip-path:polygon(0 100%,35% 30%,65% 70%,100% 20%,100% 100%)}
+.office .clock{width:56px;height:56px}
+.office .scoreboard{position:relative;z-index:2;margin:104px auto 0;width:fit-content;max-width:94%;border:2px solid var(--oink);border-radius:16px;background:#123332;color:#f2ead8;padding:10px 18px;box-shadow:0 4px 0 rgba(18,51,50,.35)}
+.office .scoreboard .row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;text-align:center}
+.office .scoreboard .num{font-size:24px;font-weight:800;line-height:1}
+.office .scoreboard .num.hot{color:#ff9d7a}
+.office .scoreboard .lab{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.office .scoreboard .bar{margin-top:8px;height:8px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.2)}
+.office .scoreboard .bar i{display:block;height:100%;width:0;border-radius:99px;background:#ffd23e;transition:width .3s}
+.office .ticker{position:relative;z-index:2;margin:8px auto 0;min-height:24px;max-width:680px;padding:0 12px;text-align:center;font-size:14px;font-weight:700;color:var(--oink)}
+.office .desks{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 16px 16px}
+.worker{position:relative;display:flex;flex-direction:column;border:1px solid #e2d5bd;border-radius:16px;background:rgba(255,250,240,.88);padding:10px 10px 12px;box-shadow:0 3px 0 rgba(18,51,50,.12);transition:outline-color .2s}
+.worker.working{outline:2px solid var(--oamber)}
+.worker .bubblewrap{display:flex;min-height:56px;align-items:flex-start;justify-content:center;padding:0 2px}
+.worker .bubble{position:relative;max-width:100%;border:2px solid var(--oink);border-radius:12px;background:#fff;padding:6px 10px;text-align:center;font-size:12px;font-weight:600;line-height:1.35;color:#123332;box-shadow:2px 2px 0 rgba(18,51,50,.25)}
+.worker .bubble:after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);border-bottom:2px solid var(--oink);border-right:2px solid var(--oink);background:#fff}
+.worker .scene{position:relative;margin:0 auto;height:128px;width:100%;max-width:176px}
+.worker .scene svg{width:100%;height:100%;display:block}
+.worker .lamp{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);background:#b9c4be}
+.worker.working .lamp{background:var(--oamber);box-shadow:0 0 8px var(--oamber);animation:lamp-pulse .8s ease-in-out infinite}
+.worker.done .lamp{background:var(--ogreen);box-shadow:0 0 8px var(--ogreen)}
+.worker .cardstamp{position:absolute;right:0;top:4px;display:none;border:2.5px solid var(--ogreen);border-radius:6px;background:rgba(255,255,255,.85);padding:1px 6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ogreen)}
+.worker.done .cardstamp{display:block;animation:stamp-in .45s cubic-bezier(.2,1.6,.4,1) both}
+.worker .nameplate{margin-top:4px;text-align:center}
+.worker .nameplate b{font-size:15px;line-height:1.25}
+.worker .nameplate small{display:block;font-size:11px;color:#5d6f6a}
+.worker .nums{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.worker .nums div{border-radius:8px;background:rgba(18,51,50,.06);padding:4px 2px;text-align:center}
+.worker .nums b{display:block;font-size:14px;line-height:1.2}
+.worker .nums span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#5d6f6a;line-height:1.25}
+.worker .prog{margin-top:8px}
+.worker .prog .plabel{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:#5d6f6a}
+.worker .prog .plabel b{font-size:12px;color:var(--oink)}
+.worker .prog .pbar{margin-top:2px;height:10px;overflow:hidden;border-radius:99px;background:rgba(18,51,50,.12)}
+.worker .prog .pbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--oamber);transition:width .3s}
+.worker.done .prog .pbar i{background:var(--ogreen)}
+.office .floorstrip{position:relative;height:44px}
+.office .floorstrip .plant{position:absolute;left:16px;bottom:4px;width:32px;height:36px;animation:sway 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.office .floorstrip .coffeemachine{position:absolute;right:16px;bottom:4px;width:36px;height:44px}
+.office .floorstrip .cat{position:absolute;bottom:2px;width:48px;height:28px;animation:walk-across 26s linear infinite}
+.office .stamp{position:absolute;right:26px;bottom:64px;z-index:3;border:3px solid var(--ored);color:var(--ored);background:rgba(255,255,255,.85);font-weight:900;letter-spacing:.12em;padding:6px 14px;border-radius:8px;transform:rotate(-12deg) scale(2.2);opacity:0;pointer-events:none}
+.office .stamp.hit{animation:stamp-in .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes type-left{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+@keyframes type-right{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(2deg)}}
+@keyframes jump-alert{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px) rotate(-3deg)}60%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes scratch{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(5deg)}}
+@keyframes stamp-in{0%{transform:scale(2.4) rotate(-24deg);opacity:0}60%{transform:scale(.92) rotate(-12deg);opacity:1}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+@keyframes bubble-pop{0%{transform:scale(.7) translateY(4px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+@keyframes lamp-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes code-scroll{0%{transform:translateY(0)}100%{transform:translateY(-14px)}}
+@keyframes steam{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-9px);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes walk-across{0%{left:-4%;transform:scaleX(1)}48%{transform:scaleX(1)}50%{left:96%;transform:scaleX(-1)}98%{transform:scaleX(-1)}100%{left:-4%;transform:scaleX(1)}}
+@keyframes prop-sweep{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(16deg)}}
+@keyframes stamp-slam{0%,68%,100%{transform:translateY(0) rotate(0)}80%{transform:translateY(5px) rotate(-8deg)}90%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes thumb-scroll{0%,100%{transform:translateY(0)}50%{transform:translateY(-4.5px)}}
+@keyframes calc-tap{0%,100%{transform:translateY(0)}50%{transform:translateY(1.8px)}}
+@keyframes bead-slide{0%,100%{transform:translateX(0)}50%{transform:translateX(3.4px)}}
+@keyframes point-sweep{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(15deg)}}
+@keyframes head-scan{0%,100%{transform:rotate(-4.5deg)}50%{transform:rotate(4.5deg)}}
+@keyframes clock-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes yawn{0%,60%,100%{transform:scaleY(.2);opacity:0}72%,86%{transform:scaleY(1);opacity:1}}
+@keyframes zzz-float{0%,55%{transform:translateY(0);opacity:0}70%{opacity:.9}95%,100%{transform:translateY(-10px);opacity:0}}
+.sig-sweep{animation:prop-sweep 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 90%}
+.sig-stamp{animation:stamp-slam 1.7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.sig-thumb{animation:thumb-scroll .55s ease-in-out infinite}
+.sig-calc{animation:calc-tap .42s ease-in-out infinite}
+.sig-bead{animation:bead-slide .72s ease-in-out infinite}
+.sig-bead-alt{animation:bead-slide .72s ease-in-out infinite reverse}
+.sig-point{animation:point-sweep 1.35s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+.sig-scan{animation:head-scan 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}
+.clock-minute{animation:clock-spin 60s linear infinite;transform-box:fill-box;transform-origin:50% 100%}
+.clock-hour{animation:clock-spin 720s linear infinite;transform-box:fill-box;transform-origin:50% 100%}
+.yawn-mouth{animation:yawn 9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+.zzz{animation:zzz-float 9s ease-in-out infinite}
+.steam-puff{animation:steam 2.3s ease-out infinite}
+.anim-bob{animation:bob .9s ease-in-out infinite}
+.anim-jump{animation:jump-alert .7s ease-in-out 3}
+.anim-scratch{animation:scratch 1.1s ease-in-out infinite;transform-origin:50% 85%}
+.anim-bubble{animation:bubble-pop .25s ease-out both}
+.worker .body{transform-box:fill-box;transform-origin:50% 100%}
+.worker.working .body{animation:bob .9s ease-in-out infinite}
+.worker.done .body{animation:jump-alert .7s ease-in-out 3}
+.worker .arm-l,.worker .arm-r{transform-box:fill-box}
+.worker .arm-l{transform-origin:90% 10%}
+.worker .arm-r{transform-origin:10% 10%}
+.worker.working .arm-l{animation:type-left .32s ease-in-out infinite}
+.worker.working .arm-r{animation:type-right .32s ease-in-out infinite}
+.worker.done .arm-l{transform:rotate(38deg)}
+.worker.done .arm-r{transform:rotate(-38deg)}
+.worker .code{ }
+.worker.working .code{animation:code-scroll .9s linear infinite}
+.worker .mouth-work,.worker .brows{display:none}
+.worker.working .mouth-idle{display:none}
+.worker.working .mouth-work,.worker.working .brows{display:block}
+@media(max-width:900px){.office .desks{grid-template-columns:repeat(2,1fr)}.office .whiteboard{display:none}.office .scoreboard{margin-top:88px}}
+@media(max-width:520px){.office .desks{grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}.office .window{display:none}.office .scoreboard{margin-top:76px}.worker .scene{height:104px}}
 @media(prefers-reduced-motion:reduce){.office *{animation:none!important}}
 .score{font-size:64px;font-weight:900;color:var(--acc)}.lock{background:#0a100d;border:1px dashed var(--line);border-radius:14px;padding:18px;margin-top:14px}
-.price{font-size:42px;font-weight:900}.best{outline:2px solid var(--acc);position:relative}.badge{position:absolute;top:-12px;right:16px;background:var(--acc);color:#06230f;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px}
+.price{font-size:42px;font-weight:900}.best{outline:2px solid var(--acc);position:relative}.badge{position:absolute;top:-12px;right:16px;background:#147a3e;color:#fff;padding:2px 10px;border-radius:99px;font-weight:800;font-size:13px}
 footer{border-top:1px solid var(--line);color:var(--mut)}footer .nav a{font-size:14px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:9px;text-align:left}
 .note{color:var(--mut);font-size:14px}.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);padding:2px 10px;border-radius:99px;font-size:13px;color:var(--mut)}
+.acct{position:relative;display:inline-flex;align-items:center}
+.acct .signin{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f2937;border:1px solid #d1d5db;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+.acct .signin:hover{background:#f3f4f6;color:#111827}
+.nav a.signin{color:#1f2937}
+.acct .avatarbtn{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:5px 12px 5px 5px;border-radius:99px;cursor:pointer;font-size:14px;font-weight:700}
+.acct .avatarbtn img{width:28px;height:28px;border-radius:50%;display:block}
+.acct .planbadge{background:#147a3e;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800}
+.acct .planbadge.free{background:var(--panel);color:var(--mut);border:1px solid var(--line)}
+.acctpanel{position:absolute;right:0;top:calc(100% + 10px);width:300px;max-width:88vw;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.5);z-index:30;color:var(--ink)}
+.acctpanel h3{margin:0 0 2px;font-size:16px}.acctpanel .em{color:var(--mut);font-size:13px;word-break:break-all}
+.acctpanel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;font-size:14px}
+.acctpanel dt{color:var(--mut)}.acctpanel dd{margin:0;text-align:right;font-weight:700}
+.acctpanel .rowbtns{display:flex;gap:8px;flex-wrap:wrap}.acctpanel .rowbtns .btn{padding:9px 14px;font-size:14px}
 """
+
 
 JS="""
 const ZH=document.documentElement.lang.startsWith('zh');
-const SKIN=['#f2c79b','#c98d5e','#f7d7b5','#e8b48c','#d9a06b','#f2c79b'];
-const workers=[
-{role:'maya',name:ZH?'梅娅':'Maya',job:ZH?'需求侦察':'Demand Scout',shirt:'#37d67a',hair:'#3a2a1c',work:ZH?'查查有没有人搜这个…':'Checking if anyone searches for this…',idle:ZH?['天花板先测，再谈努力。','竞品全免费？那要小心了。','量小不可怕，没人付费才可怕。']:['Ceiling first, effort second.','All rivals free? Careful.','Small volume is fine. No payers is not.']},
-{role:'bo',name:ZH?'包探长':'Bo',job:ZH?'收录巡查':'Index Inspector',shirt:'#5aa9e6',hair:'#222',work:ZH?'爬 robots 和 sitemap…':'Crawling robots & sitemap…',idle:ZH?['robots 和 noindex 别打架。','sitemap 里没有的页，等于不存在。','证据说话，不猜。']:['Robots and noindex must not fight.','Not in the sitemap? Barely exists.','Evidence first. No guessing.']},
-{role:'pip',name:ZH?'皮皮':'Pip',job:ZH?'首屏测试':'First-Screen Tester',shirt:'#ffd166',hair:'#6b3a1f',work:ZH?'访客 5 秒能动手吗？':'Can a visitor act in 5 seconds?',idle:ZH?['工具框埋页底？划走。','首屏没按钮，等于没开门。','手机上先看一遍。']:['Tool buried at the bottom? Swipe.','No first-screen button, no entry.','Check it on a phone first.']},
-{role:'vera',name:ZH?'薇拉':'Vera',job:ZH?'变现审计':'Monetization Auditor',shirt:'#ff9f7a',hair:'#40260f',work:ZH?'钱从哪漏的？':'Where does the money leak?',idle:ZH?['定价页 404 是最贵的 404。','价格藏起来，买家就走了。','结账还开着 test 模式？']:['A pricing 404 is the priciest 404.','Hide the price, lose the buyer.','Checkout still in test mode?']},
-{role:'chen',name:ZH?'陈会计':'Old Chen',job:ZH?'成本核算':'Cost Accountant',shirt:'#b8a7e8',hair:'#888',work:ZH?'免费额度是不是太慷慨？':'Free tier too generous?',idle:ZH?['免费够用，就没人付费。','算盘一拨，账就清楚了。','API 成本别白送。']:['If free suffices, nobody pays.','One abacus pass, clear ledger.','Do not give away API cost.']},
-{role:'ada',name:ZH?'艾达将军':'Ada',job:ZH?'组合战略':'Portfolio Strategist',shirt:'#e86a92',hair:'#1c1c22',work:ZH?'救、砍，还是改方向？':'Save, cut, or pivot?',idle:ZH?['先分诊，再开药。','砍掉的站，也是止损。','二十个站，一张地图。']:['Triage first, treatment second.','Cutting a site is also saving.','Twenty sites, one map.']}];
-function propSVG(role){
-if(role==='maya')return '<g class="prop"><circle cx="86" cy="52" r="13" fill="rgba(160,220,255,.28)" stroke="#cfe9ff" stroke-width="4"/><line x1="95" y1="62" x2="108" y2="78" stroke="#c98d5e" stroke-width="6" stroke-linecap="round"/></g>';
-if(role==='bo')return '<rect x="66" y="76" width="42" height="10" rx="2" fill="#f4fbf6"/><g class="prop"><rect x="76" y="58" width="22" height="10" rx="3" fill="#8a5a33"/><rect x="84" y="46" width="7" height="14" fill="#c98d5e"/><rect x="73" y="68" width="28" height="7" rx="2" fill="#e05252"/></g>';
-if(role==='pip')return '<g class="prop"><rect x="74" y="34" width="26" height="48" rx="5" fill="#101b14" stroke="#5aa9e6" stroke-width="3"/><clipPath id="ph"><rect x="77" y="40" width="20" height="34"/></clipPath><g clip-path="url(#ph)"><g class="feed"><rect x="79" y="42" width="16" height="6" rx="2" fill="#37d67a"/><rect x="79" y="51" width="16" height="6" rx="2" fill="#ffd166"/><rect x="79" y="60" width="16" height="6" rx="2" fill="#5aa9e6"/><rect x="79" y="69" width="16" height="6" rx="2" fill="#e86a92"/></g></g></g>';
-if(role==='vera')return '<g class="prop"><rect x="68" y="44" width="38" height="44" rx="5" fill="#101b14" stroke="#ffd166" stroke-width="3"/><rect x="73" y="49" width="28" height="9" rx="2" fill="#cfe9d8"/><g><rect class="key" x="74" y="63" width="7" height="6" rx="1"/><rect class="key" x="84" y="63" width="7" height="6" rx="1"/><rect class="key" x="94" y="63" width="7" height="6" rx="1"/></g><rect x="74" y="73" width="7" height="6" rx="1" fill="#2a3d31"/><rect x="84" y="73" width="7" height="6" rx="1" fill="#2a3d31"/><rect x="94" y="73" width="7" height="6" rx="1" fill="#37d67a"/></g>';
-if(role==='chen')return '<g class="prop"><rect x="62" y="48" width="52" height="40" rx="4" fill="none" stroke="#c98d5e" stroke-width="4"/><line x1="62" y1="61" x2="114" y2="61" stroke="#c98d5e" stroke-width="2"/><line x1="62" y1="74" x2="114" y2="74" stroke="#c98d5e" stroke-width="2"/><circle class="bead" cx="72" cy="61" r="5" fill="#ffd166"/><circle class="bead b2" cx="72" cy="74" r="5" fill="#37d67a"/><circle class="bead b3" cx="84" cy="61" r="5" fill="#e86a92"/></g>';
-return '<g><rect x="64" y="30" width="50" height="46" rx="4" fill="#17301f" stroke="#37d67a" stroke-width="3"/><path d="M70 66 Q84 44 96 56 T110 40" fill="none" stroke="#5aa9e6" stroke-width="3"/><circle class="pin" cx="82" cy="52" r="4" fill="#ffd166"/><circle class="pin" cx="102" cy="44" r="4" fill="#e05252"/></g><g class="prop"><line x1="62" y1="84" x2="88" y2="58" stroke="#f2c79b" stroke-width="7" stroke-linecap="round"/></g>'}
-function workerSVG(w,i){
-return `<svg viewBox="0 0 120 104" role="img" aria-label="${w.name}"><rect x="8" y="88" width="104" height="9" rx="3" fill="#3a2c1e"/><rect x="14" y="97" width="7" height="7" fill="#2c2117"/><rect x="99" y="97" width="7" height="7" fill="#2c2117"/>
-<path d="M22 90 Q24 62 46 60 Q68 62 70 90 Z" fill="${w.shirt}"/><g class="head"><circle cx="46" cy="40" r="19" fill="${SKIN[i]}"/><path d="M27 38 Q28 19 46 19 Q64 19 65 38 Q58 27 46 27 Q34 27 27 38Z" fill="${w.hair}"/><circle cx="39" cy="42" r="2.4" fill="#222"/><circle cx="53" cy="42" r="2.4" fill="#222"/><path d="M40 50 Q46 54 52 50" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="48" r="3.4" fill="rgba(255,140,140,.5)"/><circle cx="59" cy="48" r="3.4" fill="rgba(255,140,140,.5)"/></g>${propSVG(w.role)}</svg>`}
+/* Diagnosis Office scene — faithful port of Space website-diagnosis-office (office.tsx + App.tsx office section) */
+const ROLES=[
+{id:'scout',name:'Maya',nameZh:'梅娅',title:'Demand Scout',titleZh:'需求侦察员',shirt:'#2e9e5b',skin:'#f2c297',hair:'#3a2a1c',hairStyle:'bun',prop:'magnifier',idle:"Coffee's ready. Give me a URL to hunt.",idleZh:'咖啡好了，给我个网址去侦察。',work:'Sniffing out what buyers actually search…',workZh:'在嗅买家到底搜什么…',step:'Searching your core phrase',stepZh:'查核心词'},
+{id:'inspector',name:'Inspector Bo',nameZh:'包探长',title:'Index Inspector',titleZh:'收录巡查员',shirt:'#38618c',skin:'#e8b08a',hair:'#222222',hairStyle:'cap',prop:'stamp',idle:'Robots.txt. Sitemap. Papers, please.',idleZh:'Robots、sitemap，证件拿出来。',work:'Patrolling your sitemap…',workZh:'巡查 sitemap 中…',step:'Reading robots.txt',stepZh:'读 robots.txt'},
+{id:'tester',name:'Pip',nameZh:'皮皮',title:'First-Screen Tester',titleZh:'首屏体验官',shirt:'#f2b705',skin:'#ffd9b3',hair:'#b3541e',hairStyle:'spiky',prop:'stopwatch',idle:"I judge sites in 3 seconds. It's a gift.",idleZh:'我 3 秒判一个站，天赋。',work:'Landing like a stranger… 3… 2… 1…',workZh:'像陌生人一样落地…3…2…1…',step:'Hunting the CTA',stepZh:'找行动按钮'},
+{id:'auditor',name:'Vera',nameZh:'薇拉',title:'Monetization Auditor',titleZh:'变现审计员',shirt:'#e4572e',skin:'#c68642',hair:'#141414',hairStyle:'bob',prop:'calculator',idle:'Show me the money. Or the leak.',idleZh:'让我看看钱，或者漏钱的地方。',work:'Following the money trail…',workZh:'追钱的踪迹中…',step:'Hunting pricing page',stepZh:'找定价页'},
+{id:'accountant',name:'Old Chen',nameZh:'陈会计',title:'Cost Accountant',titleZh:'成本会计',shirt:'#6b5b95',skin:'#f2c297',hair:'#888888',hairStyle:'glasses',prop:'coins',idle:'Every free user costs somebody. Usually you.',idleZh:'每个免费用户都有人买单，通常是你。',work:'Adding up your free-user bill…',workZh:'算免费用户的账中…',step:'Auditing free exposure',stepZh:'审计免费额度'},
+{id:'strategist',name:'General Ada',nameZh:'艾达将军',title:'Portfolio Strategist',titleZh:'组合参谋',shirt:'#123332',skin:'#8d5524',hair:'#0d0d0d',hairStyle:'mohawk',prop:'flag',idle:'I deliver the verdict. Bring me evidence.',idleZh:'我下判决，把证据拿来。',work:'Weighing the evidence…',workZh:'权衡证据中…',step:'Writing work orders',stepZh:'写工单'}];
+const workers=ROLES.map(r=>({role:r.id,name:ZH?r.nameZh:r.name,job:ZH?r.titleZh:r.title,work:ZH?r.workZh:r.work,idle:[ZH?r.idleZh:r.idle]}));
+function propSVG(r){
+switch(r.prop){
+case 'magnifier':return '<g transform="translate(76 58)"><g class="sig-sweep"><circle cx="0" cy="0" r="6.5" fill="#bfe3ea" fill-opacity="0.75" stroke="#38618c" stroke-width="2.4"/><line x1="4.5" y1="4.5" x2="10" y2="11" stroke="#7a4a21" stroke-width="3" stroke-linecap="round"/><path d="M-3.5 -2.5 a4.5 4.5 0 0 1 3 -2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g></g>';
+case 'stamp':return '<g transform="translate(78 62)"><g class="sig-stamp"><rect x="-7" y="4" width="14" height="4" rx="1" fill="#38618c"/><rect x="-2.5" y="-3" width="5" height="7" fill="#7a4a21"/><circle cx="0" cy="-6" r="4" fill="#a06a3f"/></g></g>';
+case 'stopwatch':return '<g transform="translate(78 56)"><rect x="-5.5" y="-10" width="11" height="19" rx="2.4" fill="#2b3a38"/><rect x="-4" y="-8" width="8" height="14" rx="1.2" fill="#bfe3ea"/><rect x="-2.8" y="-6.4" width="5.6" height="2" rx="1" fill="#38618c" opacity="0.75"/><rect x="-2.8" y="-3" width="4" height="1.7" rx="0.85" fill="#e4572e" opacity="0.8"/><rect x="-2.8" y="0.2" width="5.6" height="1.7" rx="0.85" fill="#7fb069" opacity="0.85"/><g class="sig-thumb"><circle cx="3.4" cy="5" r="2.7" fill="#ffd9b3" stroke="#d99a63" stroke-width="0.8"/></g></g>';
+case 'calculator':{let dots='';[-1,3,7].forEach(y=>[-3.4,0,3.4].forEach(x=>{dots+='<circle cx="'+x+'" cy="'+y+'" r="1.15" fill="'+(x===3.4&&y===7?'#e4572e':'#f2ead8')+'"/>'}));return '<g transform="translate(78 58)"><g class="sig-calc"><rect x="-6" y="-8" width="12" height="17" rx="2" fill="#2b2b2b"/><rect x="-4" y="-6" width="8" height="4" fill="#bfe3b0"/>'+dots+'</g></g>'}
+case 'coins':return '<g transform="translate(78 60)"><rect x="-10" y="-8" width="20" height="15" rx="2" fill="#7a4a21"/><rect x="-8" y="-6" width="16" height="11" rx="1.2" fill="#f2ead8"/><line x1="-8" y1="-2.5" x2="8" y2="-2.5" stroke="#a06a3f" stroke-width="1.1"/><line x1="-8" y1="1.8" x2="8" y2="1.8" stroke="#a06a3f" stroke-width="1.1"/><g class="sig-bead">'+[-5.5,-1.8,1.8].map(x=>'<ellipse cx="'+x+'" cy="-2.5" rx="1.7" ry="1.9" fill="#e4572e"/>').join('')+'</g><g class="sig-bead-alt">'+[-1.8,1.8,5.5].map(x=>'<ellipse cx="'+x+'" cy="1.8" rx="1.7" ry="1.9" fill="#38618c"/>').join('')+'</g></g>';
+case 'flag':return '<g transform="translate(78 48)"><g class="sig-point"><line x1="0" y1="22" x2="0" y2="-8" stroke="#7a4a21" stroke-width="2.4" stroke-linecap="round"/><path d="M0 -8 L13 -4 L0 1 Z" fill="#e4572e"/></g></g>';
+}}
+function hairSVG(r){const c=r.hair;switch(r.hairStyle){
+case 'bun':return '<circle cx="50" cy="13" r="6" fill="'+c+'"/><path d="M35 30 a15 15 0 0 1 30 0 l0 -4 a15 13 0 0 0 -30 0 Z" fill="'+c+'"/>';
+case 'cap':return '<path d="M34 28 a16 14 0 0 1 32 0 Z" fill="#24425f"/><rect x="31" y="27" width="38" height="4.5" rx="2.2" fill="#1a3049"/><circle cx="50" cy="17" r="3" fill="#f2b705"/>';
+case 'spiky':return '<path d="M36 30 L38 16 L44 24 L48 12 L53 23 L58 14 L61 25 L65 20 L64 31 a15 12 0 0 0 -28 0 Z" fill="'+c+'"/>';
+case 'bob':return '<path d="M33 44 L33 28 a17 16 0 0 1 34 0 L67 44 L60 44 L60 30 a10 9 0 0 0 -20 0 L40 44 Z" fill="'+c+'"/>';
+case 'glasses':return '<path d="M36 26 a15 13 0 0 1 28 0 l-3 -1 a12 10 0 0 0 -22 0 Z" fill="'+c+'"/><circle cx="43" cy="34" r="5.4" fill="none" stroke="#333" stroke-width="1.7"/><circle cx="57" cy="34" r="5.4" fill="none" stroke="#333" stroke-width="1.7"/><line x1="48.4" y1="34" x2="51.6" y2="34" stroke="#333" stroke-width="1.7"/>';
+case 'mohawk':return '<path d="M45 26 L47 8 L52 20 L55 7 L56 26 a14 12 0 0 0 -11 0 Z" fill="'+c+'"/>';
+}}
+function characterSVG(r){
+const code=[0,4.5,9,13.5,18].map((y,i)=>'<rect x="'+(8.5+(i%2)*3)+'" y="'+(38.5+y)+'" width="'+(15-(i%3)*3.5)+'" height="2.2" rx="1.1" fill="'+(i%3===2?'#f2b705':'#57d992')+'" opacity="0.9"/>').join('');
+const map=r.id==='strategist'?'<g aria-hidden="true"><rect x="64" y="1" width="34" height="24" rx="2" fill="#fffaf0" stroke="#8a6a45" stroke-width="2"/><path d="M68 20 C74 12 80 16 86 8 L93 6" fill="none" stroke="#38618c" stroke-width="1.8" stroke-dasharray="3 2.4" stroke-linecap="round"/><circle cx="68" cy="20" r="2.4" fill="#2e9e5b"/><path d="M93 2.5 l1.8 3.6 -3.6 0 Z" fill="#e4572e"/><circle cx="80" cy="14" r="2" fill="#f2b705"/></g>':'';
+const yawn=r.id==='tester'?'<ellipse class="yawn-mouth" cx="50" cy="42" rx="3.2" ry="4.4" fill="#7a3b1e"/><text class="zzz" x="63" y="24" font-size="8" font-weight="800" fill="#38618c">Z</text><text class="zzz" x="69" y="17" font-size="6" font-weight="800" fill="#38618c" style="animation-delay:0.7s">z</text>':'';
+return '<svg viewBox="0 0 100 92" role="img" aria-label="'+(ZH?r.nameZh:r.name)+'">'+map
++'<g><rect x="4" y="34" width="27" height="21" rx="2.5" fill="#1d2b2a"/><rect x="6.5" y="36.5" width="22" height="16" rx="1.5" fill="#0e3a34"/><g class="code">'+code+'</g><rect x="14" y="55" width="7" height="5" fill="#1d2b2a"/></g>'
++'<g class="body"><path d="M34 74 L36 54 a14 10 0 0 1 28 0 L66 74 Z" fill="'+r.shirt+'"/><path d="M44 50 L50 58 L56 50 L52 47 L48 47 Z" fill="#fffaf0" opacity="0.85"/>'
++'<g class="arm-l"><path d="M37 56 L26 68" stroke="'+r.shirt+'" stroke-width="7" stroke-linecap="round"/><circle cx="25" cy="69" r="3.6" fill="'+r.skin+'"/></g>'
++'<g class="arm-r"><path d="M63 56 L72 68" stroke="'+r.shirt+'" stroke-width="7" stroke-linecap="round"/><circle cx="73" cy="69" r="3.6" fill="'+r.skin+'"/></g>'
++'<g class="'+(r.id==='scout'?'sig-scan':'')+'"><circle cx="50" cy="34" r="15.5" fill="'+r.skin+'"/><circle cx="38.5" cy="39" r="3" fill="#f49b7a" opacity="0.55"/><circle cx="61.5" cy="39" r="3" fill="#f49b7a" opacity="0.55"/>'+hairSVG(r)
++'<circle cx="43.5" cy="34" r="1.9" fill="#1d2b2a"/><circle cx="56.5" cy="34" r="1.9" fill="#1d2b2a"/>'
++'<g class="brows"><path d="M39 29.5 L47 31" stroke="#1d2b2a" stroke-width="1.8" stroke-linecap="round"/><path d="M61 29.5 L53 31" stroke="#1d2b2a" stroke-width="1.8" stroke-linecap="round"/></g>'
++'<path class="mouth-idle" d="M45 41 q5 4 10 0" fill="none" stroke="#7a3b1e" stroke-width="2" stroke-linecap="round"/>'
++'<line class="mouth-work" x1="45" y1="42" x2="55" y2="42" stroke="#7a3b1e" stroke-width="2.2" stroke-linecap="round"/>'+yawn+'</g></g>'
++'<rect x="2" y="72" width="96" height="6" rx="2" fill="var(--wood)"/><rect x="6" y="78" width="88" height="12" rx="2" fill="var(--wood-dark)"/><rect x="38" y="81.5" width="24" height="5" rx="2.5" fill="#fffaf0" opacity="0.9"/><rect x="34" y="67" width="30" height="5" rx="1.6" fill="#2b3a38"/>'
++propSVG(r)
++'<g transform="translate(90 64)"><path d="M-4 0 h8 l-1.2 8 h-5.6 Z" fill="#fffaf0" stroke="#c9b896" stroke-width="1"/><rect x="-4" y="0" width="8" height="2.4" fill="#e4572e"/><path class="steam-puff" d="M-1 -3 q1.6 -2.4 0 -4.6 M2 -3 q1.6 -2.4 0 -4.6" fill="none" stroke="#9db8b0" stroke-width="1.3" stroke-linecap="round"/></g></svg>';
+}
 const office=document.getElementById('office');
 let banterTimer=null,stageTimer=null;
-function say(i,text,hold){const el=document.getElementById('w'+i);if(!el)return;const b=el.querySelector('.bubble');b.textContent=text;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),hold||3400)}
+function say(i,text,hold){const el=document.getElementById('w'+i);if(!el)return;const b=el.querySelector('.bubble');b.textContent=text;b.classList.remove('anim-bubble');void b.offsetWidth;b.classList.add('anim-bubble')}
+function setProg(i,pct,step){const el=document.getElementById('w'+i);if(!el)return;el.querySelector('.pbar i').style.width=pct+'%';el.querySelector('.ppct').textContent=Math.round(pct)+'%';if(step)el.querySelector('.pstep').textContent=step}
+function setScore(main,lab,issues,done,elapsed,bar){const s=document.getElementById('scoreboard');if(!s)return;s.querySelector('.sb-main').textContent=main;s.querySelector('.sb-lab').textContent=lab;s.querySelector('.sb-issues').textContent=issues;s.querySelector('.sb-done').textContent=done;s.querySelector('.sb-elapsed').textContent=elapsed;s.querySelector('.bar i').style.width=bar+'%'}
 if(office){
-const now=new Date(),hh=(now.getHours()%12)*30+now.getMinutes()*.5,mm=now.getMinutes()*6;
-office.innerHTML=`<div class="wall"><span class="sign">${ZH?'诊断办公室':'DIAGNOSIS OFFICE'}</span><span class="poster">${ZH?'分数高 ≠ 赚钱':'SCORE ≠ REVENUE'}</span><span class="coffee">☕<i></i><i></i></span><svg class="clock" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#f4fbf6" stroke="#3a2c1e" stroke-width="3"/><line class="hand" x1="23" y1="23" x2="23" y2="12" stroke="#222" stroke-width="3.4" stroke-linecap="round" transform="rotate(${hh} 23 23)"/><line class="hand" x1="23" y1="23" x2="23" y2="8" stroke="#e05252" stroke-width="2.4" stroke-linecap="round" transform="rotate(${mm} 23 23)"/></svg></div>
-<div class="desks">${workers.map((w,i)=>`<div class="worker" id="w${i}" data-role="${w.role}"><div class="bubble"></div>${workerSVG(w,i)}<b>${w.name}</b><small>${w.job}</small></div>`).join('')}</div>
-<span class="plant">🪴</span><div class="stamp" id="stamp">${ZH?'已诊断':'DIAGNOSED'}</div>`;
-const idle=()=>{const i=Math.floor(Math.random()*6);say(i,Math.random()<.12?(ZH?'🥱 咖啡续上…':'🥱 More coffee…'):workers[i].idle[Math.floor(Math.random()*3)])};
-setTimeout(idle,900);banterTimer=setInterval(idle,4600)}
+const ticks=[0,90,180,270].map(d=>'<rect x="26.8" y="7" width="2.4" height="5" rx="1.2" fill="#123332" transform="rotate('+d+' 28 28)"/>').join('');
+office.innerHTML='<div class="walldecor" aria-hidden="true"><div class="whiteboard">'+(ZH?'分数 ≠ 收入':'SCORE ≠ REVENUE')+'<i></i><i></i></div><div class="wallright"><div class="window"><span class="sun"></span><span class="hill"></span></div>'
++'<svg class="clock" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="#fff" stroke="#8a6a45" stroke-width="4"/>'+ticks+'<rect class="clock-hour" x="26.6" y="15" width="2.8" height="13" rx="1.4" fill="#123332"/><rect class="clock-minute" x="27" y="10" width="2" height="18" rx="1" fill="#e4572e"/><circle cx="28" cy="28" r="2.6" fill="#123332"/></svg></div></div>'
++'<div class="scoreboard" id="scoreboard"><div class="row"><div><div class="num sb-main">—</div><div class="lab sb-lab">'+(ZH?'办公室进度':'Office progress')+'</div></div>'
++'<div><div class="num hot sb-issues">0</div><div class="lab">'+(ZH?'发现问题':'Issues found')+'</div></div>'
++'<div><div class="num sb-done">0/6</div><div class="lab">'+(ZH?'已完成':'Workers done')+'</div></div>'
++'<div><div class="num sb-elapsed">0.0s</div><div class="lab">'+(ZH?'用时':'Elapsed')+'</div></div></div><div class="bar"><i></i></div></div>'
++'<div class="ticker" id="ticker" aria-live="polite">'+(ZH?'诊断办公室 · 六位专员在岗，给个网址就开工。':'Diagnosis Office · six specialists on duty. Give us a URL.')+'</div>'
++'<div class="desks">'+ROLES.map((r,i)=>'<section class="worker" id="w'+i+'" data-role="'+r.id+'" aria-label="'+(ZH?r.titleZh:r.title)+'">'
++'<div class="bubblewrap"><div class="bubble">'+(ZH?r.idleZh:r.idle)+'</div></div>'
++'<div class="scene"><span class="lamp"></span><span class="cardstamp">'+(ZH?'已查':'Checked')+'</span>'+characterSVG(r)+'</div>'
++'<div class="nameplate"><b>'+(ZH?r.nameZh:r.name)+' · '+(ZH?r.titleZh:r.title)+'</b><small class="lamp-label">'+(ZH?'就绪':'Ready')+'</small></div>'
++'<div class="nums"><div><b>—</b><span>'+(ZH?'状态':'Status')+'</span></div><div><b>—</b><span>'+(ZH?'检查项':'Checks')+'</span></div><div><b>—</b><span>'+(ZH?'问题':'Issues')+'</span></div></div>'
++'<div class="prog"><div class="plabel"><span class="pstep">'+(ZH?'待命':'Standing by')+'</span><b class="ppct">0%</b></div><div class="pbar"><i></i></div></div></section>').join('')+'</div>'
++'<div class="floorstrip" aria-hidden="true"><svg class="plant" viewBox="0 0 32 36"><path d="M16 22 C8 14 4 8 5 2 C11 4 15 10 16 18 C17 9 21 3 27 1 C28 9 23 16 16 22Z" fill="#2e9e5b"/><path d="M8 22 h16 l-2.5 12 h-11 Z" fill="#b3541e"/></svg>'
++'<svg class="coffeemachine" viewBox="0 0 36 44"><path class="steam-puff" d="M13 10 q2 -3 0 -5.5" fill="none" stroke="#9db8b0" stroke-width="1.8" stroke-linecap="round"/><path class="steam-puff" style="animation-delay:0.8s" d="M21 10 q2 -3 0 -5.5" fill="none" stroke="#9db8b0" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="6" width="28" height="36" rx="3" fill="#38618c"/><rect x="9" y="11" width="18" height="9" rx="2" fill="#bfe3ea"/><circle cx="13" cy="26" r="2.6" fill="#ffd23e"/><circle cx="23" cy="26" r="2.6" fill="#e4572e"/><rect x="13" y="33" width="10" height="6" rx="1.5" fill="#fffaf0"/></svg>'
++'<svg class="cat" viewBox="0 0 48 28"><ellipse cx="24" cy="17" rx="14" ry="8" fill="#f2a541"/><circle cx="38" cy="11" r="7" fill="#f2a541"/><path d="M33 6 l-1 -5 l5 3 Z M41 5 l2 -5 l3 5 Z" fill="#f2a541"/><circle cx="40" cy="11" r="1.3" fill="#123332"/><path d="M11 14 q-8 -3 -7 -11" fill="none" stroke="#f2a541" stroke-width="3.4" stroke-linecap="round"/><path d="M17 24 v4 M31 24 v4" stroke="#d98a2b" stroke-width="3.4" stroke-linecap="round"/></svg></div>'
++'<div class="stamp" id="stamp">'+(ZH?'已诊断':'DIAGNOSED')+'</div>';
+const idle=()=>{const i=Math.floor(Math.random()*6);say(i,workers[i].idle[0])};
+banterTimer=setInterval(idle,5200)}
 async function runDiag(e){e.preventDefault();const url=document.getElementById('url').value.trim();const out=document.getElementById('result');out.innerHTML=ZH?'<p>办公室开工了…</p>':'<p>Office is on it…</p>';
 clearInterval(banterTimer);const stamp=document.getElementById('stamp');if(stamp)stamp.classList.remove('hit');
-let stage=0;const activate=()=>{workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker'+(i===stage?' working':'')});say(stage,workers[stage].work,2600);stage=(stage+1)%6};
+let stage=0;const t0=Date.now();const tick=setInterval(()=>{const done=Math.min(6,stage);setScore(Math.round(done/6*100)+'%',ZH?'办公室进度':'Office progress',0,done+'/6',((Date.now()-t0)/1000).toFixed(1)+'s',done/6*100)},300);const activate=()=>{workers.forEach((w,i)=>{const el=document.getElementById('w'+i);if(!el)return;el.className='worker'+(i<stage?' done':i===stage?' working':'');el.querySelector('.lamp-label').textContent=i<stage?(ZH?'全部通过':'All clear'):i===stage?(ZH?'工作中':'Working'):(ZH?'等待中':'Waiting');setProg(i,i<stage?100:i===stage?60:0,i===stage?(ZH?ROLES[i].stepZh:ROLES[i].step):undefined)});say(stage,workers[stage].work,2600);const tk=document.getElementById('ticker');if(tk)tk.textContent=workers[stage].name+' · '+workers[stage].work;stage=(stage+1)%7};
 activate();stageTimer=setInterval(activate,1500);
 try{const r=await fetch('/api/diagnose',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();
-clearInterval(stageTimer);
-workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done'});
+clearInterval(stageTimer);clearInterval(tick);
+workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done';el.querySelector('.lamp-label').textContent=ZH?'全部通过':'All clear';setProg(i,100,ZH?'完成':'Done')});
+if(r.ok)setScore(d.score,ZH?'结构分':'Structure score',d.totalIssues,'6/6',((Date.now()-t0)/1000).toFixed(1)+'s',100);
 if(stamp&&r.ok)setTimeout(()=>stamp.classList.add('hit'),250);
 say(5,r.ok?(ZH?'判决如下，盖章！':'Verdict below. Stamped!'):(ZH?'这站查不了，看下面。':'Cannot check that one — see below.'),4200);
 setTimeout(()=>say(0,d.quips&&d.quips[0]?d.quips[0]:workers[0].idle[0]),1400);
@@ -126,7 +244,7 @@ out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font
 <div class="lock"><b>${d.totalIssues-1>0?d.totalIssues-1+' more issues locked':'Full evidence locked'}</b>
 <p class="note">The full report includes every issue with evidence, fix work orders you can paste to your AI, and competitor ceiling data. Free checks only public structure; paid reports use demand data.</p>
 <p><button class="btn" onclick="checkout('single')">Unlock full report — $4.90</button> <button class="btn ghost" onclick="checkout('guard')">Become a Guard — $9/mo</button></p></div></div>`;
-}catch(err){clearInterval(stageTimer);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
+}catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
 const f=document.getElementById('diagform');if(f)f.addEventListener('submit',runDiag);
 let lastRun=null;
 async function checkout(tier){const email=prompt('Email for your report access:');if(!email)return;
@@ -141,7 +259,8 @@ async function loadReport(){const el=document.getElementById('report');if(!el)re
 let saved=null;try{saved=JSON.parse(localStorage.getItem('wg_order')||'null')}catch(e){}
 const frag=new URLSearchParams(location.hash.slice(1));
 if(frag.get('order_id')&&frag.get('access_token')){saved={order_id:frag.get('order_id'),access_token:frag.get('access_token')};localStorage.setItem('wg_order',JSON.stringify(saved))}
-if(!saved){el.innerHTML='<div class="lock"><b>No report access in this browser.</b><p class="note">Reports unlock in the browser you paid from. Lost access? Email hello@websitegrader.online with your payment email.</p><p><a class="btn" href="/pricing/">See pricing</a></p></div>';return}
+if(!saved){try{const r=await fetch('/api/report');const d=await r.json();if(d.paid&&d.report){renderReport(el,d,{order_id:'',access_token:''});return}}catch(e){}
+el.innerHTML='<div class="lock"><b>No report access in this browser.</b><p class="note">Sign in with Google if you claimed your report, or open your access link. Lost access? Email hello@websitegrader.online with your payment email.</p><p><a class="btn" href="/api/auth/google/start?returnTo=/report/">Sign in with Google</a> <a class="btn ghost" href="/pricing/">See pricing</a></p></div>';return}
 el.innerHTML='<p>Checking payment…</p>';
 for(let i=0;i<12;i++){try{const r=await fetch('/api/report?order_id='+encodeURIComponent(saved.order_id)+'&access_token='+encodeURIComponent(saved.access_token));const d=await r.json();
 if(d.paid&&d.report){renderReport(el,d,saved);return}
@@ -156,7 +275,7 @@ const meta=d.tier==='single'?('Rechecks left: '+d.rechecks_left+' · access unti
 el.innerHTML='<div class="card"><div class="score">'+rep.score+'<small style="font-size:22px;color:var(--mut)">/100 structure</small></div>'
 +'<p><span class="tag">'+esc(d.tier)+'</span> <span class="tag">Coverage '+rep.coverage+'%</span> <span class="tag">Demand ceiling: '+esc(rep.ceiling.label)+'</span></p>'
 +'<p>'+esc(rep.ceiling.reason)+'</p><p><b>Verdict:</b> '+esc(rep.verdict)+'</p><p class="note">'+esc(meta)+'</p>'
-+'<p class="note">Bookmark your access link: <a href="'+link+'">'+link+'</a></p>'
++(saved.access_token?'<p class="note">Bookmark your access link: <a href="'+link+'">'+link+'</a></p>':'<p class="note">Bound to your Google account — sign in on any browser to open it.</p>')
 +'<form id="recheckform"><input id="recheckurl" type="text" placeholder="yoursite.com" value="'+esc(rep.host||'')+'" aria-label="Site to recheck"> <button class="btn" type="submit">Recheck</button></form><div id="recheckmsg"></div></div>'
 +'<h2>Full evidence & fix work orders ('+rep.issues.length+')</h2>'
 +(rep.issues.length?rep.issues.map((it,i)=>'<div class="card" style="margin:12px 0"><h3>'+(i+1)+'. '+esc(it.title)+' <span class="tag">severity '+it.sev+'/3</span></h3><p><b>Evidence:</b> '+esc(it.evidence)+'</p><p><b>Work order:</b> '+esc(it.fix)+'</p></div>').join(''):'<p>No structural problems found in public signals.</p>');
@@ -165,6 +284,57 @@ try{const r=await fetch('/api/recheck',{method:'POST',headers:{'content-type':'a
 if(!r.ok){m.textContent=nd.error==='site_cap_reached'?'Site cap reached for your plan.':nd.error==='rechecks_exhausted'?'Both rechecks used. Become a Guard for unlimited rechecks.':nd.error==='single_site_only'?'This report covers '+nd.host+' only.':(nd.error||'Recheck failed.');return}
 renderReport(el,nd,saved)}catch(err){m.textContent='Network error.'}})}
 loadReport();
+
+/* ---- Google sign-in + account panel ---- */
+const PLAN_LABEL={free:ZH?'免费':'Free',single:ZH?'单站报告':'Single report',guard:'Guard','guard-plus':'Guard Plus'};
+async function claimSavedOrder(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('wg_order')||'null')}catch(e){}
+  if(!saved||!saved.order_id||!saved.access_token)return;
+  try{await fetch('/api/auth/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(saved)})}catch(e){}
+}
+function acctPanelHTML(d){
+  const u=d.user||{};const plan=PLAN_LABEL[d.plan]||d.plan;
+  const exp=d.expires_at?new Date(d.expires_at).toLocaleDateString():'—';
+  const sites=(d.sites&&d.sites.length)?d.sites.join(', '):'—';
+  const rechecks=d.rechecks_left===null||d.rechecks_left===undefined?(d.plan==='guard'||d.plan==='guard-plus'?(ZH?'不限':'Unlimited'):'—'):d.rechecks_left;
+  return '<h3>'+esc(u.name||u.email||'')+'</h3><div class="em">'+esc(u.email||'')+'</div><dl>'
+  +'<dt>'+(ZH?'套餐':'Plan')+'</dt><dd>'+esc(plan)+'</dd>'
+  +'<dt>'+(ZH?'到期':'Expires')+'</dt><dd>'+esc(exp)+'</dd>'
+  +'<dt>'+(ZH?'已绑定站点':'Bound sites')+'</dt><dd>'+esc(sites)+'</dd>'
+  +'<dt>'+(ZH?'复检剩余':'Rechecks left')+'</dt><dd>'+esc(rechecks)+'</dd>'
+  +'<dt>'+(ZH?'今日免费':'Free today')+'</dt><dd>'+d.free_used_today+' / '+d.free_limit+'</dd></dl>'
+  +'<div class="rowbtns"><a class="btn" href="/report/">'+(ZH?'我的报告':'My report')+'</a>'
+  +'<a class="btn ghost" href="/pricing/">'+(ZH?'升级':'Upgrade')+'</a>'
+  +'<button class="btn ghost" id="signout">'+(ZH?'退出':'Sign out')+'</button></div>';
+}
+async function loadAccount(){
+  const slot=document.getElementById('acct');const page=document.getElementById('accountpage');
+  let d=null;try{const r=await fetch('/api/auth/me');d=await r.json()}catch(e){}
+  if(!d||!d.signedIn){
+    if(slot)slot.innerHTML='<a class="signin" href="/api/auth/google/start?returnTo='+encodeURIComponent(location.pathname)+'">'
+      +'<svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>'
+      +(ZH?'Google 登录':'Sign in')+'</a>';
+    if(page)page.innerHTML='<div class="lock"><b>'+(ZH?'还没登录。':'Not signed in.')+'</b><p class="note">'+(ZH?'用 Google 登录后，付费报告会绑定到你的账号，换浏览器也能看。':'Sign in with Google to bind paid reports to your account.')+'</p><p><a class="btn" href="/api/auth/google/start?returnTo=/account/">'+(ZH?'Google 登录':'Sign in with Google')+'</a></p></div>';
+    return;
+  }
+  await claimSavedOrder();
+  try{const r=await fetch('/api/auth/me');d=await r.json()}catch(e){}
+  const u=d.user||{};const plan=PLAN_LABEL[d.plan]||d.plan;
+  if(slot){
+    slot.innerHTML='<button class="avatarbtn" id="avatarbtn" aria-haspopup="true">'
+      +(u.picture?'<img src="'+esc(u.picture)+'" alt="">':'')
+      +'<span>'+esc((u.name||u.email||'').split(' ')[0])+'</span>'
+      +'<span class="planbadge'+(d.plan==='free'?' free':'')+'">'+esc(plan)+'</span></button>'
+      +'<div class="acctpanel" id="acctpanel" hidden>'+acctPanelHTML(d)+'</div>';
+    const btn=document.getElementById('avatarbtn'),panel=document.getElementById('acctpanel');
+    btn.addEventListener('click',(e)=>{e.stopPropagation();panel.hidden=!panel.hidden});
+    document.addEventListener('click',(e)=>{if(!panel.hidden&&!panel.contains(e.target))panel.hidden=true});
+  }
+  if(page)page.innerHTML='<div class="card" style="max-width:520px">'+acctPanelHTML(d)+'</div>';
+  const so=document.getElementById('signout');
+  if(so)so.addEventListener('click',async()=>{await fetch('/api/auth/logout',{method:'POST'});location.reload()});
+}
+loadAccount();
 """
 
 def page(title,desc,path,body,lang="en",extra=""):
@@ -173,13 +343,13 @@ def page(title,desc,path,body,lang="en",extra=""):
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">{alt}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css">{extra}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=20261225-auth">{extra}
 <!-- GA4/Clarity placeholders: insert measurement IDs when issued -->
 </head><body><header><nav class="nav"><a class="logo" href="/">Diagnosis<span>Office</span></a>
 <a href="/website-health-check/">Health Check</a><a href="/website-checker/">Checker</a><a href="/blog/">Blog</a><a href="/pricing/">Pricing</a><span class="sp"></span>
-<a href="/">EN</a><a href="/zh/">中文</a><a class="btn" style="padding:9px 16px" href="/#tool">Grade my site</a></nav></header>
+<a href="/">EN</a><a href="/zh/">中文</a><span class="acct" id="acct"></span><a class="btn" style="padding:9px 16px" href="/#tool">Grade my site</a></nav></header>
 <main>{body}</main><footer><nav class="nav"><span>© 2026 Diagnosis Office</span><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pricing/">Pricing</a><span>hello@websitegrader.online</span></nav></footer>
-<script src="/assets/app.js" defer></script></body></html>"""
+<script src="/assets/app.js?v=20261225-auth" defer></script></body></html>"""
 
 TOOL="""<section class="tool" id="tool"><h2 style="margin-top:0">Grade your site — free preview</h2>
 <p class="note">3 different sites per day, no sign-in. Rechecking the same site is free. You get the structure score, demand-ceiling verdict and the top problem. Full evidence and fix work orders are in the paid report.</p>
@@ -223,12 +393,13 @@ FAQ="""<h2>FAQ</h2>
 <h3>How do I cancel?</h3><p>Email hello@websitegrader.online with subject 'Cancel' at least 24 hours before renewal. Access runs to the end of the paid period.</p>
 <h3>Do you fix my site for me?</h3><p>No — we diagnose and write work orders your AI or developer can execute. We never promise revenue, only verifiable intermediate metrics.</p>"""
 w("pricing/index.html",page("Pricing — Diagnosis Office","Free preview, $4.90 single-site full report, Guard $9/mo for 5 sites, Guard Plus $19/mo for 20 sites, unlimited rechecks.","/pricing/",f"<h1>Pricing</h1><p class='lede'>One-time reports include fixed rechecks. Guard subscriptions recheck unlimited — only the site count is capped.</p>{PRICING_CARDS}{FAQ}"))
+w("account/index.html",page("Your account — Diagnosis Office","Your plan, expiry, bound sites and rechecks.","/account/","<h1>Your account</h1><div id='accountpage'><p>Loading…</p></div>",extra='<meta name="robots" content="noindex">'))
 w("report/index.html",page("Your report — Diagnosis Office","Your unlocked diagnosis report: full evidence and fix work orders.","/report/","<h1>Your report</h1><div id='report'><p>Loading…</p></div>",extra='<meta name="robots" content="noindex">'))
 
 for slug,title,body in [
 ("about","About — Diagnosis Office","<h1>About Diagnosis Office</h1><p>We run a portfolio of small tool sites ourselves. After auditing twenty of them, we found the same pattern: sites that score well, rank well, and still make almost nothing. Diagnosis Office turns that scar tissue into a checker: demand ceiling, pricing structure, payment consistency, first-screen conversion.</p><p>We diagnose and write fix work orders your AI can execute. We do not apply fixes for you, and we never promise revenue.</p><p>Contact: <a href='mailto:hello@websitegrader.online'>hello@websitegrader.online</a></p>"),
 ("contact","Contact — Diagnosis Office","<h1>Contact</h1><p>Email us at <a href='mailto:hello@websitegrader.online'>hello@websitegrader.online</a>. We reply within two business days.</p>"),
-("privacy","Privacy Policy — Diagnosis Office","<h1>Privacy Policy</h1><p>Last updated 2026-12-25.</p><h2>What we collect</h2><p>URLs you submit for diagnosis, diagnosis results, and email addresses you give us for launch access or reports. Free-preview quota uses a hashed IP identifier, reset daily.</p><h2>What we do not do</h2><p>We do not sell personal data. We fetch only public pages of sites you submit. Payments are processed by Waffo; we never see your card details. Paid reports may use third-party demand data providers.</p><h2>Contact</h2><p>hello@websitegrader.online</p>"),
+("privacy","Privacy Policy — Diagnosis Office","<h1>Privacy Policy</h1><p>Last updated 2026-12-25.</p><h2>What we collect</h2><p>URLs you submit for diagnosis, diagnosis results, and email addresses you give us for launch access or reports. If you sign in with Google, we store your name, email and avatar to show your plan and bind your paid reports to your account. Free-preview quota uses a hashed IP identifier, reset daily.</p><h2>What we do not do</h2><p>We do not sell personal data. We fetch only public pages of sites you submit. Payments are processed by Waffo; we never see your card details. Paid reports may use third-party demand data providers.</p><h2>Contact</h2><p>hello@websitegrader.online</p>"),
 ("terms","Terms of Service — Diagnosis Office","<h1>Terms of Service</h1><p>Last updated 2026-12-25.</p><h2>Service</h2><p>Diagnosis Office provides website diagnosis reports and monitoring. Free preview: 3 different sites per day. Single-site report: $4.90 one-time, 1 site, 2 rechecks within 30 days. Guard: $9/month, up to 5 sites, unlimited rechecks. Guard Plus: $19/month, up to 20 sites, unlimited rechecks. Subscriptions can be cancelled anytime; To cancel auto-renewal, email hello@websitegrader.online with subject 'Cancel' at least 24 hours before the renewal date; access continues until the end of the paid period.</p><h2>Limits</h2><p>Reports are advisory. We do not guarantee traffic, rankings or revenue. You are responsible for changes you apply to your site.</p><h2>Access</h2><p>Paid access unlocks in the browser you paid from via a personal access link — bookmark it. If you lose it, email hello@websitegrader.online from your payment email and we will restore access.</p><h2>Refunds</h2><p>If a paid report cannot be generated, we refund it in full. Unused Guard subscriptions can be refunded within 14 days by emailing hello@websitegrader.online.</p>")]:
     w(slug+"/index.html",page(title,title.split(" —")[0]+" Diagnosis Office","/"+slug+"/",body))
 
@@ -236,6 +407,8 @@ posts=[
 ("ranked-first-making-zero","Ranked #1 on Google, Still Making $0: The Demand Ceiling Problem","A site can rank first, score 90+, and earn nothing. The missing check is the demand ceiling: market size times willingness to pay.","""<p>One of our own audio tools ranked at the top for its core phrase. Structure score: 90. Revenue: effectively zero.</p><h2>Diagnosis</h2><p>The phrase gets about 2,900 US searches a month. The top competitors are all free, unlimited, no watermark, no sign-up. Our paid tier asked $3.99 to unlock what rivals give away.</p><h2>Disease class</h2><p>Demand ceiling. Ranking share of a tiny pool, multiplied by near-zero willingness to pay, equals nothing — no matter how good the pages are.</p><h2>Work order</h2><ul><li>Check competitor free-ness before building: if the front page is all free, your paywall is a signpost to rivals.</li><li>Estimate the ceiling: monthly volume × realistic click share × conversion × price. If the ceiling is single-digit dollars, hang it up or pivot to adjacent paid demand.</li><li>Adjacent demand exists: the same site added vocal remover, chord finder and audio-to-MIDI pages — categories where competitors charge monthly.</li></ul><p><a href='/#tool'>Grade your site's ceiling</a> before you spend another month polishing.</p>"""),
 ("robots-noindex-silent-killer","Robots.txt + Noindex: The Silent Traffic Killer","Two indexing signals contradicting each other can quietly erase a site from search. We found it on our own portfolio.","""<p>One of our video tools served a meta noindex,nofollow tag and a robots.txt Disallow: / at the same time — a preview build baked into production.</p><h2>Why it happens</h2><p>Templates hand-write meta tags while frameworks also emit them; preview environments leak into production builds; merges restore old files.</p><h2>Checklist</h2><ul><li>Fetch your homepage and count robots meta tags. Exactly one, saying index,follow.</li><li>Fetch /robots.txt. No blanket Disallow on production.</li><li>After every deploy, merge or restore, recheck both — plus pricing and payment status.</li></ul><p>Our inspector checks this on every diagnosis. <a href='/website-health-check/'>Run a health check</a>.</p>"""),
 ("pricing-page-404","Your Pricing Page Is a 404 (And Buyers Are Leaving)","A missing pricing page is the most expensive 404 on the internet. Real case from our portfolio audit.","""<p>During a 20-site audit, one site with real search traffic returned 404 on /pricing/. The checkout worked; nobody could find it.</p><h2>Why it matters</h2><p>Buyers compare plans before paying. No pricing page means no comparison, no trust, no sale — and ad or affiliate reviewers treat it as a low-quality signal.</p><h2>Work order</h2><ul><li>Build /pricing/ with parallel cards: free, monthly, yearly — big prices, buy buttons, no toggle hiding a price.</li><li>Link it from nav and footer on every page.</li><li>Keep price and entitlements identical across home, pricing, terms, privacy and FAQ.</li></ul><p><a href='/#tool'>Check your money path</a> in one preview.</p>""")]
+from blog_posts2 import POSTS2
+posts=posts+POSTS2
 bloglist="<h1>Diagnosis blog</h1><p class='lede'>Real cases from a 20-site portfolio: why sites score well and still make nothing, and the work orders that fix it.</p><ul>"+"".join(f"<li><a href='/blog/{s}/'>{t}</a></li>" for s,t,_,_ in posts)+"</ul>"
 w("blog/index.html",page("Blog — Diagnosis Office","Case teardowns: demand ceilings, indexing blocks, pricing leaks from a real 20-site portfolio.","/blog/",bloglist))
 for s,t,d,b in posts:
@@ -259,6 +432,6 @@ w("favicon.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><
 urls=["/","/website-health-check/","/website-checker/","/pricing/","/about/","/contact/","/privacy/","/terms/","/blog/","/zh/"]+[f"/blog/{s}/" for s,_,_,_ in posts]
 w("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls)+"</urlset>")
 w("robots.txt",f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-w("llms.txt","# Diagnosis Office\nWebsite grader tool that diagnoses why a site is not making money: structure score, demand-ceiling verdict, monetization leaks, fix work orders.\n- Free preview: 3 sites/day at https://websitegrader.online/\n- Pricing: $4.90 single report; Guard $9/mo (5 sites); Guard Plus $19/mo (20 sites), unlimited rechecks.\n- Blog: https://websitegrader.online/blog/\n")
-w("wrangler.toml",'name = "websitegrader"\ncompatibility_date = "2026-12-25"\npages_build_output_dir = "."\n\n[vars]\nWAFFO_ENVIRONMENT = "test"\nWAFFO_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nWAFFO_TEST_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\n# WAFFO_MERCHANT_ID: plain var set in Pages dashboard (per-merchant).\n# WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY / ADMIN_SETUP_TOKEN: Pages secrets, never in code.\n\n[[kv_namespaces]]\nbinding = "WG_KV"\nid = "5a4852756a524651a0f6154deb68b47a"\n')
+w("llms.txt","# Diagnosis Office\nWebsite grader tool that diagnoses why a site is not making money: structure score, demand-ceiling verdict, monetization leaks, fix work orders.\n- Free preview: 3 sites/day at https://websitegrader.online/\n- Pricing: $4.90 single report; Guard $9/mo (5 sites); Guard Plus $19/mo (20 sites), unlimited rechecks.\n- Blog: https://websitegrader.online/blog/\n"+"".join(f"- {t}: https://websitegrader.online/blog/{sl}/\n" for sl,t,_,_ in posts))
+w("wrangler.toml",'name = "websitegrader"\ncompatibility_date = "2026-12-25"\npages_build_output_dir = "."\n\n[vars]\nWAFFO_ENVIRONMENT = "test"\nWAFFO_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nWAFFO_TEST_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nGOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"\n# WAFFO_MERCHANT_ID: plain var set in Pages dashboard (per-merchant).\n# WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY / ADMIN_SETUP_TOKEN: Pages secrets, never in code.\n# GOOGLE_CLIENT_SECRET / SESSION_SECRET: Pages secrets, never in code.\n\n[[kv_namespaces]]\nbinding = "WG_KV"\nid = "5a4852756a524651a0f6154deb68b47a"\n')
 print("done")
