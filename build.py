@@ -261,9 +261,8 @@ ${probedHtml}<p class="note">${recheckNote}</p>
 }catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
 const f=document.getElementById('diagform');if(f)f.addEventListener('submit',runDiag);
 let lastRun=null;
-async function checkout(tier){const email=prompt('Email for your report access:');if(!email)return;
-const payload={tier,email};if(lastRun){payload.runId=lastRun.runId;payload.url=lastRun.host}
-else if(tier==='single'){const u=prompt('Which site is this report for?');if(!u)return;payload.url=u}
+async function checkout(tier){
+const payload={tier};if(lastRun){payload.runId=lastRun.runId;payload.url=lastRun.host}
 try{const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();
 if(!r.ok){alert(d.error==='store_not_ready'||d.error==='test_mode_owner_only'?'Checkout is opening very soon — email hello@websitegrader.online and we will notify you.':(d.hint||d.error||'Checkout failed.'));return}
 localStorage.setItem('wg_order',JSON.stringify({order_id:d.order_id,access_token:d.access_token,tier:d.tier}));
@@ -278,6 +277,10 @@ el.innerHTML='<div class="lock"><b>No report access in this browser.</b><p class
 el.innerHTML='<p>Checking payment…</p>';
 for(let i=0;i<12;i++){try{const r=await fetch('/api/report?order_id='+encodeURIComponent(saved.order_id)+'&access_token='+encodeURIComponent(saved.access_token));const d=await r.json();
 if(d.paid&&d.report){renderReport(el,d,saved);return}
+if(d.paid&&d.needs_site){el.innerHTML='<div class="lock"><b>Payment confirmed.</b><p class="note">Which site should this report cover?</p><form id="bindform"><input id="bindurl" type="text" placeholder="yoursite.com" aria-label="Site for this report"> <button class="btn" type="submit">Generate my report</button></form><div id="bindmsg"></div></div>';
+document.getElementById('bindform').addEventListener('submit',async(e)=>{e.preventDefault();const m=document.getElementById('bindmsg');m.textContent='Generating…';
+try{const r2=await fetch('/api/recheck',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({order_id:saved.order_id,access_token:saved.access_token,url:document.getElementById('bindurl').value})});const nd=await r2.json();
+if(!r2.ok){m.textContent=nd.error||'Could not generate report.';return}renderReport(el,nd,saved)}catch(err){m.textContent='Network error.'}});return}
 if(d.paid&&d.expired){el.innerHTML='<div class="lock"><b>This report access has expired.</b><p><a class="btn" href="/pricing/">Become a Guard</a></p></div>';return}
 if(!r.ok){el.innerHTML='<div class="lock"><b>Access link not recognized.</b><p class="note">Email hello@websitegrader.online with your payment email.</p></div>';return}
 el.innerHTML='<p>Payment received check '+(i+1)+'… if you just paid, this can take a few seconds.</p>';
@@ -366,7 +369,7 @@ def page(title,desc,path,body,lang="en",extra=""):
 <a href="/website-health-check/">Health Check</a><a href="/website-checker/">Checker</a><a href="/blog/">Blog</a><a href="/pricing/">Pricing</a><span class="sp"></span>
 <a href="/">EN</a><a href="/zh/">中文</a><span class="acct" id="acct"></span><a class="btn" style="padding:9px 16px" href="/#tool">Grade my site</a></nav></header>
 <main>{body}</main><footer><nav class="nav"><span>© 2026 Diagnosis Office</span><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pricing/">Pricing</a><span>hello@websitegrader.online</span></nav></footer>
-<script src="/assets/app.js?v=20261225-fish" defer></script></body></html>"""
+<script src="/assets/app.js?v=20261226-noprompt" defer></script></body></html>"""
 
 TOOL="""<section class="tool" id="tool"><h2 style="margin-top:0">Grade your site — free preview</h2>
 <p class="note">3 different sites per day, no sign-in. Rechecking the same site is free. You get the structure score, demand-ceiling verdict and the top problem. Full evidence and fix work orders are in the paid report.</p>
