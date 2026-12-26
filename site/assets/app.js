@@ -1,4 +1,5 @@
 
+
 const ZH=document.documentElement.lang.startsWith('zh');
 /* Diagnosis Office scene — faithful port of Space website-diagnosis-office (office.tsx + App.tsx office section) */
 const ROLES=[
@@ -76,25 +77,36 @@ let stage=0;const t0=Date.now();const tick=setInterval(()=>{const done=Math.min(
 activate();stageTimer=setInterval(activate,1500);
 try{const r=await fetch('/api/diagnose',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();
 clearInterval(stageTimer);clearInterval(tick);
-workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done';el.querySelector('.lamp-label').textContent=ZH?'全部通过':'All clear';setProg(i,100,ZH?'完成':'Done')});
-if(r.ok)setScore(d.score,ZH?'结构分':'Structure score',d.totalIssues,'6/6',((Date.now()-t0)/1000).toFixed(1)+'s',100);
+workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done';const ri=r.ok&&d.roles?d.roles.find(x=>x.id===w.role):null;const ni=ri?ri.issues:0;el.querySelector('.lamp-label').textContent=!r.ok?(ZH?'未完成':'Not finished'):ni>0?(ZH?ni+' 个问题':ni+(ni===1?' issue':' issues')):(ZH?'全部通过':'All clear');const nums=el.querySelectorAll('.nums b');if(nums.length===3){nums[0].textContent=r.ok?(ZH?'完成':'Done'):'—';nums[1].textContent=ri?ri.checks:'—';nums[2].textContent=ri?ni:'—'}setProg(i,100,ZH?'完成':'Done')});
+if(r.ok)setScore(d.score,ZH?'公开结构分 · 覆盖 '+d.coverage+'%':'Public-structure score · '+d.coverage+'% coverage',d.totalIssues,'6/6',((Date.now()-t0)/1000).toFixed(1)+'s',100);
 if(stamp&&r.ok)setTimeout(()=>stamp.classList.add('hit'),250);
 say(5,r.ok?(ZH?'判决如下，盖章！':'Verdict below. Stamped!'):(ZH?'这站查不了，看下面。':'Cannot check that one — see below.'),4200);
 setTimeout(()=>say(0,d.quips&&d.quips[0]?d.quips[0]:workers[0].idle[0]),1400);
 lastRun={runId:d.runId,host:d.host};if(!r.ok){out.innerHTML=`<div class="lock"><b>${d.error||'Could not diagnose that site.'}</b><p class="note">Free preview: 3 different sites per day. Rechecking the same site is free.</p></div>`;return}
-out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font-size:22px;color:var(--mut)">/100 structure</small></div>
-<p><span class="tag">Coverage ${d.coverage}% (public signals)</span> <span class="tag">Demand ceiling: ${d.ceiling.label}</span></p>
-<p>${d.ceiling.reason}</p><p><b>Verdict:</b> ${d.verdict}</p>
-<p><b>Top problem:</b> ${d.topProblem}</p>
-<div class="lock"><b>${d.totalIssues-1>0?d.totalIssues-1+' more issues locked':'Full evidence locked'}</b>
+const tp=typeof d.topProblem==='object'?d.topProblem:{title:d.topProblem,basis:'inferred',evidence:''};
+const locked=Math.max(0,d.totalIssues-1);
+const probedHtml=d.probed?'<p class="note">'+(ZH?'付费路径探测：':'Paid-path probes: ')+d.probed.map(p=>esc(p.path)+' → '+p.status+(p.signal?' ✓'+(p.prices&&p.prices.length?' '+esc(p.prices.join(', ')):''):'')).join(' · ')+'</p>':'';
+let recheckNote=ZH?'本次为实时重查（非缓存）。':'Fresh recheck — fetched live, not cached.';
+try{const prev=JSON.parse(localStorage.getItem('wg_last_'+d.host)||'null');
+if(prev&&prev.at!==d.checkedAt){const ds=d.score-prev.score,di=d.totalIssues-prev.totalIssues;
+recheckNote+=(ZH?' 与上次比：分数 '+(ds>0?'+':'')+ds+'，问题 '+(di>0?'+':'')+di+'。':' Vs last check: score '+(ds>0?'+':'')+ds+', issues '+(di>0?'+':'')+di+'.')}
+localStorage.setItem('wg_last_'+d.host,JSON.stringify({score:d.score,totalIssues:d.totalIssues,at:d.checkedAt}))}catch(e){}
+out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font-size:22px;color:var(--mut)">/100 ${ZH?'公开结构分':'public-structure score'} (${d.coverage}% ${ZH?'覆盖':'coverage'})</small></div>
+<p><span class="tag">Coverage ${d.coverage}% (public signals)</span> <span class="tag">Demand ceiling: ${esc((d.demandCeiling||d.ceiling).label)}</span> <span class="tag">Monetization ceiling: ${esc(d.monetizationCeiling?d.monetizationCeiling.label:'—')}</span></p>
+<p><b>Demand ceiling:</b> ${esc((d.demandCeiling||d.ceiling).reason)}</p>
+${d.monetizationCeiling?'<p><b>Monetization ceiling:</b> '+esc(d.monetizationCeiling.reason)+'</p>':''}
+<p><b>Verdict:</b> ${esc(d.verdict)}</p>
+<p><b>${d.totalIssues>0?'Top problem':'Blockers'}</b> <span class="tag">${esc(tp.basis)}</span>: ${esc(tp.title)}</p>
+${tp.evidence?'<p class="note">Evidence: '+esc(tp.evidence)+'</p>':''}
+${probedHtml}<p class="note">${recheckNote}</p>
+<div class="lock"><b>${locked>0?locked+(locked===1?' more issue locked':' more issues locked'):'Full evidence locked'}</b>
 <p class="note">The full report includes every issue with evidence, fix work orders you can paste to your AI, and competitor ceiling data. Free checks only public structure; paid reports use demand data.</p>
 <p><button class="btn" onclick="checkout('single')">Unlock full report — $4.90</button> <button class="btn ghost" onclick="checkout('guard')">Become a Guard — $9/mo</button></p></div></div>`;
 }catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
 const f=document.getElementById('diagform');if(f)f.addEventListener('submit',runDiag);
 let lastRun=null;
-async function checkout(tier){const email=prompt('Email for your report access:');if(!email)return;
-const payload={tier,email};if(lastRun){payload.runId=lastRun.runId;payload.url=lastRun.host}
-else if(tier==='single'){const u=prompt('Which site is this report for?');if(!u)return;payload.url=u}
+async function checkout(tier){
+const payload={tier};if(lastRun){payload.runId=lastRun.runId;payload.url=lastRun.host}
 try{const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();
 if(!r.ok){alert(d.error==='store_not_ready'||d.error==='test_mode_owner_only'?'Checkout is opening very soon — email hello@websitegrader.online and we will notify you.':(d.hint||d.error||'Checkout failed.'));return}
 localStorage.setItem('wg_order',JSON.stringify({order_id:d.order_id,access_token:d.access_token,tier:d.tier}));
@@ -109,6 +121,10 @@ el.innerHTML='<div class="lock"><b>No report access in this browser.</b><p class
 el.innerHTML='<p>Checking payment…</p>';
 for(let i=0;i<12;i++){try{const r=await fetch('/api/report?order_id='+encodeURIComponent(saved.order_id)+'&access_token='+encodeURIComponent(saved.access_token));const d=await r.json();
 if(d.paid&&d.report){renderReport(el,d,saved);return}
+if(d.paid&&d.needs_site){el.innerHTML='<div class="lock"><b>Payment confirmed.</b><p class="note">Which site should this report cover?</p><form id="bindform"><input id="bindurl" type="text" placeholder="yoursite.com" aria-label="Site for this report"> <button class="btn" type="submit">Generate my report</button></form><div id="bindmsg"></div></div>';
+document.getElementById('bindform').addEventListener('submit',async(e)=>{e.preventDefault();const m=document.getElementById('bindmsg');m.textContent='Generating…';
+try{const r2=await fetch('/api/recheck',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({order_id:saved.order_id,access_token:saved.access_token,url:document.getElementById('bindurl').value})});const nd=await r2.json();
+if(!r2.ok){m.textContent=nd.error||'Could not generate report.';return}renderReport(el,nd,saved)}catch(err){m.textContent='Network error.'}});return}
 if(d.paid&&d.expired){el.innerHTML='<div class="lock"><b>This report access has expired.</b><p><a class="btn" href="/pricing/">Become a Guard</a></p></div>';return}
 if(!r.ok){el.innerHTML='<div class="lock"><b>Access link not recognized.</b><p class="note">Email hello@websitegrader.online with your payment email.</p></div>';return}
 el.innerHTML='<p>Payment received check '+(i+1)+'… if you just paid, this can take a few seconds.</p>';
@@ -117,13 +133,16 @@ await new Promise(res=>setTimeout(res,2500))}
 el.innerHTML='<div class="lock"><b>Payment not confirmed yet.</b><p class="note">If you completed checkout, wait a minute and reload. Still stuck? Email hello@websitegrader.online.</p></div>'}
 function renderReport(el,d,saved){const rep=d.report;const link=location.origin+'/report/#order_id='+saved.order_id+'&access_token='+saved.access_token;
 const meta=d.tier==='single'?('Rechecks left: '+d.rechecks_left+' · access until '+new Date(d.expires_at).toLocaleDateString()):('Sites: '+(d.sites||[]).join(', ')+' ('+(d.sites||[]).length+'/'+d.site_cap+') · unlimited rechecks · renews monthly');
-el.innerHTML='<div class="card"><div class="score">'+rep.score+'<small style="font-size:22px;color:var(--mut)">/100 structure</small></div>'
-+'<p><span class="tag">'+esc(d.tier)+'</span> <span class="tag">Coverage '+rep.coverage+'%</span> <span class="tag">Demand ceiling: '+esc(rep.ceiling.label)+'</span></p>'
-+'<p>'+esc(rep.ceiling.reason)+'</p><p><b>Verdict:</b> '+esc(rep.verdict)+'</p><p class="note">'+esc(meta)+'</p>'
+el.innerHTML='<div class="card"><div class="score">'+rep.score+'<small style="font-size:22px;color:var(--mut)">/100 public-structure score ('+rep.coverage+'% coverage)</small></div>'
++'<p><span class="tag">'+esc(d.tier)+'</span> <span class="tag">Coverage '+rep.coverage+'%</span> <span class="tag">Demand ceiling: '+esc((rep.demandCeiling||rep.ceiling).label)+'</span>'+(rep.monetizationCeiling?' <span class="tag">Monetization ceiling: '+esc(rep.monetizationCeiling.label)+'</span>':'')+'</p>'
++'<p><b>Demand ceiling:</b> '+esc((rep.demandCeiling||rep.ceiling).reason)+'</p>'
++(rep.monetizationCeiling?'<p><b>Monetization ceiling:</b> '+esc(rep.monetizationCeiling.reason)+'</p>':'')
++(rep.probed?'<p class="note">Paid-path probes: '+rep.probed.map(p=>esc(p.path)+' → '+p.status+(p.signal?' ✓':'')).join(' · ')+'</p>':'')
++'<p><b>Verdict:</b> '+esc(rep.verdict)+'</p><p class="note">'+esc(meta)+'</p>'
 +(saved.access_token?'<p class="note">Bookmark your access link: <a href="'+link+'">'+link+'</a></p>':'<p class="note">Bound to your Google account — sign in on any browser to open it.</p>')
 +'<form id="recheckform"><input id="recheckurl" type="text" placeholder="yoursite.com" value="'+esc(rep.host||'')+'" aria-label="Site to recheck"> <button class="btn" type="submit">Recheck</button></form><div id="recheckmsg"></div></div>'
 +'<h2>Full evidence & fix work orders ('+rep.issues.length+')</h2>'
-+(rep.issues.length?rep.issues.map((it,i)=>'<div class="card" style="margin:12px 0"><h3>'+(i+1)+'. '+esc(it.title)+' <span class="tag">severity '+it.sev+'/3</span></h3><p><b>Evidence:</b> '+esc(it.evidence)+'</p><p><b>Work order:</b> '+esc(it.fix)+'</p></div>').join(''):'<p>No structural problems found in public signals.</p>');
++(rep.issues.length?rep.issues.map((it,i)=>'<div class="card" style="margin:12px 0"><h3>'+(i+1)+'. '+esc(it.title)+' <span class="tag">severity '+it.sev+'/3</span>'+(it.basis?' <span class="tag">'+esc(it.basis)+'</span>':'')+(it.role?' <span class="tag">'+esc(it.role)+'</span>':'')+'</h3><p><b>Evidence:</b> '+esc(it.evidence)+'</p><p><b>Work order:</b> '+esc(it.fix)+'</p></div>').join(''):'<p>No structural problems found in public signals.</p>');
 document.getElementById('recheckform').addEventListener('submit',async(e)=>{e.preventDefault();const m=document.getElementById('recheckmsg');m.textContent='Rechecking…';
 try{const r=await fetch('/api/recheck',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({order_id:saved.order_id,access_token:saved.access_token,url:document.getElementById('recheckurl').value})});const nd=await r.json();
 if(!r.ok){m.textContent=nd.error==='site_cap_reached'?'Site cap reached for your plan.':nd.error==='rechecks_exhausted'?'Both rechecks used. Become a Guard for unlimited rechecks.':nd.error==='single_site_only'?'This report covers '+nd.host+' only.':(nd.error||'Recheck failed.');return}
