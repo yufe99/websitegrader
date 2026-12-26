@@ -7,6 +7,7 @@
 // SESSION_SECRET. GOOGLE_CLIENT_ID is a plain var in wrangler.toml.
 // Authorized redirect URI to register in Google Cloud Console:
 //   https://websitegrader.online/api/auth/google/callback
+import { RECHECK_CAPS, rechecksLeft, boundSites, freeQuotaHosts } from "./usage.js";
 
 export function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -166,9 +167,10 @@ export async function accountSummary(env, user) {
   return {
     plan: best.tier,
     expires_at: best.entitlement.expires_at,
-    sites: best.entitlement.sites || [],
+    // Derived from unique usage keys (usage.js), not order counters.
+    sites: await boundSites(env, best),
     site_cap: best.entitlement.site_cap,
-    rechecks_left: best.entitlement.rechecks_left ?? null,
+    rechecks_left: await rechecksLeft(env, best, RECHECK_CAPS[best.tier] ?? null),
     order_id: best.id,
   };
 }
@@ -178,8 +180,7 @@ async function freeUsedToday(request, env) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   const day = new Date().toISOString().slice(0, 10);
   const hash = (await sha256hex(ip)).slice(0, 24);
-  const seen = await kvJson(env, `quota:${day}:${hash}`).catch(() => null);
-  return Array.isArray(seen) ? seen.length : 0;
+  return (await freeQuotaHosts(env, day, hash)).length;
 }
 
 export async function authMe(request, env) {
