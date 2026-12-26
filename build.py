@@ -150,10 +150,12 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);pad
 .acctpanel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;font-size:14px}
 .acctpanel dt{color:var(--mut)}.acctpanel dd{margin:0;text-align:right;font-weight:700}
 .acctpanel .rowbtns{display:flex;gap:8px;flex-wrap:wrap}.acctpanel .rowbtns .btn{padding:9px 14px;font-size:14px}
+html{scroll-padding-top:96px}h1,h2,h3,[id]{scroll-margin-top:96px}main{padding-top:44px}
 """
 
 
 JS="""
+
 const ZH=document.documentElement.lang.startsWith('zh');
 /* Diagnosis Office scene — faithful port of Space website-diagnosis-office (office.tsx + App.tsx office section) */
 const ROLES=[
@@ -231,17 +233,29 @@ let stage=0;const t0=Date.now();const tick=setInterval(()=>{const done=Math.min(
 activate();stageTimer=setInterval(activate,1500);
 try{const r=await fetch('/api/diagnose',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})});const d=await r.json();
 clearInterval(stageTimer);clearInterval(tick);
-workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done';el.querySelector('.lamp-label').textContent=ZH?'全部通过':'All clear';setProg(i,100,ZH?'完成':'Done')});
-if(r.ok)setScore(d.score,ZH?'结构分':'Structure score',d.totalIssues,'6/6',((Date.now()-t0)/1000).toFixed(1)+'s',100);
+workers.forEach((w,i)=>{const el=document.getElementById('w'+i);el.className='worker done';const ri=r.ok&&d.roles?d.roles.find(x=>x.id===w.role):null;const ni=ri?ri.issues:0;el.querySelector('.lamp-label').textContent=!r.ok?(ZH?'未完成':'Not finished'):ni>0?(ZH?ni+' 个问题':ni+(ni===1?' issue':' issues')):(ZH?'全部通过':'All clear');const nums=el.querySelectorAll('.nums b');if(nums.length===3){nums[0].textContent=r.ok?(ZH?'完成':'Done'):'—';nums[1].textContent=ri?ri.checks:'—';nums[2].textContent=ri?ni:'—'}setProg(i,100,ZH?'完成':'Done')});
+if(r.ok)setScore(d.score,ZH?'公开结构分 · 覆盖 '+d.coverage+'%':'Public-structure score · '+d.coverage+'% coverage',d.totalIssues,'6/6',((Date.now()-t0)/1000).toFixed(1)+'s',100);
 if(stamp&&r.ok)setTimeout(()=>stamp.classList.add('hit'),250);
 say(5,r.ok?(ZH?'判决如下，盖章！':'Verdict below. Stamped!'):(ZH?'这站查不了，看下面。':'Cannot check that one — see below.'),4200);
 setTimeout(()=>say(0,d.quips&&d.quips[0]?d.quips[0]:workers[0].idle[0]),1400);
 lastRun={runId:d.runId,host:d.host};if(!r.ok){out.innerHTML=`<div class="lock"><b>${d.error||'Could not diagnose that site.'}</b><p class="note">Free preview: 3 different sites per day. Rechecking the same site is free.</p></div>`;return}
-out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font-size:22px;color:var(--mut)">/100 structure</small></div>
-<p><span class="tag">Coverage ${d.coverage}% (public signals)</span> <span class="tag">Demand ceiling: ${d.ceiling.label}</span></p>
-<p>${d.ceiling.reason}</p><p><b>Verdict:</b> ${d.verdict}</p>
-<p><b>Top problem:</b> ${d.topProblem}</p>
-<div class="lock"><b>${d.totalIssues-1>0?d.totalIssues-1+' more issues locked':'Full evidence locked'}</b>
+const tp=typeof d.topProblem==='object'?d.topProblem:{title:d.topProblem,basis:'inferred',evidence:''};
+const locked=Math.max(0,d.totalIssues-1);
+const probedHtml=d.probed?'<p class="note">'+(ZH?'付费路径探测：':'Paid-path probes: ')+d.probed.map(p=>esc(p.path)+' → '+p.status+(p.signal?' ✓'+(p.prices&&p.prices.length?' '+esc(p.prices.join(', ')):''):'')).join(' · ')+'</p>':'';
+let recheckNote=ZH?'本次为实时重查（非缓存）。':'Fresh recheck — fetched live, not cached.';
+try{const prev=JSON.parse(localStorage.getItem('wg_last_'+d.host)||'null');
+if(prev&&prev.at!==d.checkedAt){const ds=d.score-prev.score,di=d.totalIssues-prev.totalIssues;
+recheckNote+=(ZH?' 与上次比：分数 '+(ds>0?'+':'')+ds+'，问题 '+(di>0?'+':'')+di+'。':' Vs last check: score '+(ds>0?'+':'')+ds+', issues '+(di>0?'+':'')+di+'.')}
+localStorage.setItem('wg_last_'+d.host,JSON.stringify({score:d.score,totalIssues:d.totalIssues,at:d.checkedAt}))}catch(e){}
+out.innerHTML=`<div class="card"><div class="score">${d.score}<small style="font-size:22px;color:var(--mut)">/100 ${ZH?'公开结构分':'public-structure score'} (${d.coverage}% ${ZH?'覆盖':'coverage'})</small></div>
+<p><span class="tag">Coverage ${d.coverage}% (public signals)</span> <span class="tag">Demand ceiling: ${esc((d.demandCeiling||d.ceiling).label)}</span> <span class="tag">Monetization ceiling: ${esc(d.monetizationCeiling?d.monetizationCeiling.label:'—')}</span></p>
+<p><b>Demand ceiling:</b> ${esc((d.demandCeiling||d.ceiling).reason)}</p>
+${d.monetizationCeiling?'<p><b>Monetization ceiling:</b> '+esc(d.monetizationCeiling.reason)+'</p>':''}
+<p><b>Verdict:</b> ${esc(d.verdict)}</p>
+<p><b>${d.totalIssues>0?'Top problem':'Blockers'}</b> <span class="tag">${esc(tp.basis)}</span>: ${esc(tp.title)}</p>
+${tp.evidence?'<p class="note">Evidence: '+esc(tp.evidence)+'</p>':''}
+${probedHtml}<p class="note">${recheckNote}</p>
+<div class="lock"><b>${locked>0?locked+(locked===1?' more issue locked':' more issues locked'):'Full evidence locked'}</b>
 <p class="note">The full report includes every issue with evidence, fix work orders you can paste to your AI, and competitor ceiling data. Free checks only public structure; paid reports use demand data.</p>
 <p><button class="btn" onclick="checkout('single')">Unlock full report — $4.90</button> <button class="btn ghost" onclick="checkout('guard')">Become a Guard — $9/mo</button></p></div></div>`;
 }catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
@@ -272,13 +286,16 @@ await new Promise(res=>setTimeout(res,2500))}
 el.innerHTML='<div class="lock"><b>Payment not confirmed yet.</b><p class="note">If you completed checkout, wait a minute and reload. Still stuck? Email hello@websitegrader.online.</p></div>'}
 function renderReport(el,d,saved){const rep=d.report;const link=location.origin+'/report/#order_id='+saved.order_id+'&access_token='+saved.access_token;
 const meta=d.tier==='single'?('Rechecks left: '+d.rechecks_left+' · access until '+new Date(d.expires_at).toLocaleDateString()):('Sites: '+(d.sites||[]).join(', ')+' ('+(d.sites||[]).length+'/'+d.site_cap+') · unlimited rechecks · renews monthly');
-el.innerHTML='<div class="card"><div class="score">'+rep.score+'<small style="font-size:22px;color:var(--mut)">/100 structure</small></div>'
-+'<p><span class="tag">'+esc(d.tier)+'</span> <span class="tag">Coverage '+rep.coverage+'%</span> <span class="tag">Demand ceiling: '+esc(rep.ceiling.label)+'</span></p>'
-+'<p>'+esc(rep.ceiling.reason)+'</p><p><b>Verdict:</b> '+esc(rep.verdict)+'</p><p class="note">'+esc(meta)+'</p>'
+el.innerHTML='<div class="card"><div class="score">'+rep.score+'<small style="font-size:22px;color:var(--mut)">/100 public-structure score ('+rep.coverage+'% coverage)</small></div>'
++'<p><span class="tag">'+esc(d.tier)+'</span> <span class="tag">Coverage '+rep.coverage+'%</span> <span class="tag">Demand ceiling: '+esc((rep.demandCeiling||rep.ceiling).label)+'</span>'+(rep.monetizationCeiling?' <span class="tag">Monetization ceiling: '+esc(rep.monetizationCeiling.label)+'</span>':'')+'</p>'
++'<p><b>Demand ceiling:</b> '+esc((rep.demandCeiling||rep.ceiling).reason)+'</p>'
++(rep.monetizationCeiling?'<p><b>Monetization ceiling:</b> '+esc(rep.monetizationCeiling.reason)+'</p>':'')
++(rep.probed?'<p class="note">Paid-path probes: '+rep.probed.map(p=>esc(p.path)+' \u2192 '+p.status+(p.signal?' \u2713':'')).join(' \u00b7 ')+'</p>':'')
++'<p><b>Verdict:</b> '+esc(rep.verdict)+'</p><p class="note">'+esc(meta)+'</p>'
 +(saved.access_token?'<p class="note">Bookmark your access link: <a href="'+link+'">'+link+'</a></p>':'<p class="note">Bound to your Google account — sign in on any browser to open it.</p>')
 +'<form id="recheckform"><input id="recheckurl" type="text" placeholder="yoursite.com" value="'+esc(rep.host||'')+'" aria-label="Site to recheck"> <button class="btn" type="submit">Recheck</button></form><div id="recheckmsg"></div></div>'
 +'<h2>Full evidence & fix work orders ('+rep.issues.length+')</h2>'
-+(rep.issues.length?rep.issues.map((it,i)=>'<div class="card" style="margin:12px 0"><h3>'+(i+1)+'. '+esc(it.title)+' <span class="tag">severity '+it.sev+'/3</span></h3><p><b>Evidence:</b> '+esc(it.evidence)+'</p><p><b>Work order:</b> '+esc(it.fix)+'</p></div>').join(''):'<p>No structural problems found in public signals.</p>');
++(rep.issues.length?rep.issues.map((it,i)=>'<div class="card" style="margin:12px 0"><h3>'+(i+1)+'. '+esc(it.title)+' <span class="tag">severity '+it.sev+'/3</span>'+(it.basis?' <span class="tag">'+esc(it.basis)+'</span>':'')+(it.role?' <span class="tag">'+esc(it.role)+'</span>':'')+'</h3><p><b>Evidence:</b> '+esc(it.evidence)+'</p><p><b>Work order:</b> '+esc(it.fix)+'</p></div>').join(''):'<p>No structural problems found in public signals.</p>');
 document.getElementById('recheckform').addEventListener('submit',async(e)=>{e.preventDefault();const m=document.getElementById('recheckmsg');m.textContent='Rechecking…';
 try{const r=await fetch('/api/recheck',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({order_id:saved.order_id,access_token:saved.access_token,url:document.getElementById('recheckurl').value})});const nd=await r.json();
 if(!r.ok){m.textContent=nd.error==='site_cap_reached'?'Site cap reached for your plan.':nd.error==='rechecks_exhausted'?'Both rechecks used. Become a Guard for unlimited rechecks.':nd.error==='single_site_only'?'This report covers '+nd.host+' only.':(nd.error||'Recheck failed.');return}
@@ -343,13 +360,13 @@ def page(title,desc,path,body,lang="en",extra=""):
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">{alt}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=20261225-auth">{extra}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=20261225-fish">{extra}
 <!-- GA4/Clarity placeholders: insert measurement IDs when issued -->
 </head><body><header><nav class="nav"><a class="logo" href="/">Diagnosis<span>Office</span></a>
 <a href="/website-health-check/">Health Check</a><a href="/website-checker/">Checker</a><a href="/blog/">Blog</a><a href="/pricing/">Pricing</a><span class="sp"></span>
 <a href="/">EN</a><a href="/zh/">中文</a><span class="acct" id="acct"></span><a class="btn" style="padding:9px 16px" href="/#tool">Grade my site</a></nav></header>
 <main>{body}</main><footer><nav class="nav"><span>© 2026 Diagnosis Office</span><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pricing/">Pricing</a><span>hello@websitegrader.online</span></nav></footer>
-<script src="/assets/app.js?v=20261225-auth" defer></script></body></html>"""
+<script src="/assets/app.js?v=20261225-fish" defer></script></body></html>"""
 
 TOOL="""<section class="tool" id="tool"><h2 style="margin-top:0">Grade your site — free preview</h2>
 <p class="note">3 different sites per day, no sign-in. Rechecking the same site is free. You get the structure score, demand-ceiling verdict and the top problem. Full evidence and fix work orders are in the paid report.</p>
@@ -361,7 +378,7 @@ PRICING_CARDS="""<div class="grid">
 <div class="card"><h3>Single-site full report</h3><div class="price">$4.90</div><p>One-time. 1 site, full evidence + fix work orders, 2 rechecks within 30 days.</p><button class="btn" onclick="checkout('single')">Unlock full report</button><p class="note">Secure checkout by Waffo. Report unlocks in your browser right after payment.</p></div>
 <div class="card"><h3>Guard</h3><div class="price">$9<small>/mo</small></div><p>Up to 5 sites, unlimited rechecks, regression alerts (pricing page, robots, checkout), monthly review. Cancel anytime.</p><button class="btn" onclick="checkout('guard')">Become a Guard</button><p class="note">Secure checkout by Waffo. Auto-renews monthly; cancel anytime by email.</p></div>
 <div class="card best"><span class="badge">Best value</span><h3>Guard Plus</h3><div class="price">$19<small>/mo</small></div><p>Up to 20 sites, unlimited rechecks, regression alerts, monthly portfolio review. Cancel anytime.</p><button class="btn" onclick="checkout('guard-plus')">Become a Guard Plus</button><p class="note">Secure checkout by Waffo. Auto-renews monthly; cancel anytime by email.</p></div>
-</div><p class="note">Free checks use public structure signals only. Paid reports add demand data (search volume, CPC, competitor ceiling). We diagnose and write the work orders; your AI or developer applies the fixes. We never promise revenue — only verifiable intermediate metrics.</p>"""
+</div><p class="note">Free checks use public structure signals only. Paid reports unlock the full evidence, every issue, and fix work orders for your site; demand-data enrichment (search volume, CPC) is planned and will be added to paid reports as it rolls out. We diagnose and write the work orders; your AI or developer applies the fixes. We never promise revenue — only verifiable intermediate metrics.</p>"""
 
 schema='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"SoftwareApplication","name":"Diagnosis Office","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Website grader that diagnoses why a site is not making money: structure score, demand ceiling, monetization leaks."})+'</script>'
 
@@ -399,8 +416,8 @@ w("report/index.html",page("Your report — Diagnosis Office","Your unlocked dia
 for slug,title,body in [
 ("about","About — Diagnosis Office","<h1>About Diagnosis Office</h1><p>We run a portfolio of small tool sites ourselves. After auditing twenty of them, we found the same pattern: sites that score well, rank well, and still make almost nothing. Diagnosis Office turns that scar tissue into a checker: demand ceiling, pricing structure, payment consistency, first-screen conversion.</p><p>We diagnose and write fix work orders your AI can execute. We do not apply fixes for you, and we never promise revenue.</p><p>Contact: <a href='mailto:hello@websitegrader.online'>hello@websitegrader.online</a></p>"),
 ("contact","Contact — Diagnosis Office","<h1>Contact</h1><p>Email us at <a href='mailto:hello@websitegrader.online'>hello@websitegrader.online</a>. We reply within two business days.</p>"),
-("privacy","Privacy Policy — Diagnosis Office","<h1>Privacy Policy</h1><p>Last updated 2026-12-25.</p><h2>What we collect</h2><p>URLs you submit for diagnosis, diagnosis results, and email addresses you give us for launch access or reports. If you sign in with Google, we store your name, email and avatar to show your plan and bind your paid reports to your account. Free-preview quota uses a hashed IP identifier, reset daily.</p><h2>What we do not do</h2><p>We do not sell personal data. We fetch only public pages of sites you submit. Payments are processed by Waffo; we never see your card details. Paid reports may use third-party demand data providers.</p><h2>Contact</h2><p>hello@websitegrader.online</p>"),
-("terms","Terms of Service — Diagnosis Office","<h1>Terms of Service</h1><p>Last updated 2026-12-25.</p><h2>Service</h2><p>Diagnosis Office provides website diagnosis reports and monitoring. Free preview: 3 different sites per day. Single-site report: $4.90 one-time, 1 site, 2 rechecks within 30 days. Guard: $9/month, up to 5 sites, unlimited rechecks. Guard Plus: $19/month, up to 20 sites, unlimited rechecks. Subscriptions can be cancelled anytime; To cancel auto-renewal, email hello@websitegrader.online with subject 'Cancel' at least 24 hours before the renewal date; access continues until the end of the paid period.</p><h2>Limits</h2><p>Reports are advisory. We do not guarantee traffic, rankings or revenue. You are responsible for changes you apply to your site.</p><h2>Access</h2><p>Paid access unlocks in the browser you paid from via a personal access link — bookmark it. If you lose it, email hello@websitegrader.online from your payment email and we will restore access.</p><h2>Refunds</h2><p>If a paid report cannot be generated, we refund it in full. Unused Guard subscriptions can be refunded within 14 days by emailing hello@websitegrader.online.</p>")]:
+("privacy","Privacy Policy — Diagnosis Office","<h1>Privacy Policy</h1><p>Last updated 2026-12-25.</p><h2>What we collect</h2><p>URLs you submit for diagnosis, diagnosis results, and email addresses you give us for launch access or reports. If you sign in with Google, we store your name, email and avatar to show your plan and bind your paid reports to your account. Free-preview quota uses a hashed IP identifier, reset daily.</p><h2>What we do not do</h2><p>We do not sell personal data. We fetch only public pages of sites you submit. Payments are processed by Waffo; we never see your card details. Paid reports may use third-party demand data providers.</p><h2>Your data rights</h2><p>You can ask us at any time to show you the personal data we hold about you, correct anything inaccurate, delete your data, or close your account entirely. Email <a href='mailto:hello@websitegrader.online'>hello@websitegrader.online</a> from the address on your account and tell us which you want; we verify it is you and complete the request within 30 days. Deleting your account removes your sign-in profile and bound reports; payment records we must keep for tax and accounting are retained only as long as the law requires. You can also object to processing or ask for a copy of your data in a portable format.</p><h2>Contact</h2><p>hello@websitegrader.online</p>"),
+("terms","Terms of Service — Diagnosis Office","<h1>Terms of Service</h1><p>Last updated 2026-12-25.</p><h2>Service</h2><p>Diagnosis Office provides website diagnosis reports and monitoring. Free preview: 3 different sites per day. Single-site report: $4.90 one-time, 1 site, 2 rechecks within 30 days. Guard: $9/month, up to 5 sites, unlimited rechecks. Guard Plus: $19/month, up to 20 sites, unlimited rechecks. Subscriptions can be cancelled anytime; To cancel auto-renewal, email hello@websitegrader.online with subject 'Cancel' at least 24 hours before the renewal date; access continues until the end of the paid period.</p><h2>Limits</h2><p>Reports are advisory. We do not guarantee traffic, rankings or revenue. You are responsible for changes you apply to your site.</p><h2>Access</h2><p>Paid access unlocks in the browser you paid from via a personal access link — bookmark it. If you lose it, email hello@websitegrader.online from your payment email and we will restore access.</p><h2>Refunds</h2><p>If a paid report cannot be generated, we refund it in full. Unused Guard subscriptions can be refunded within 14 days by emailing hello@websitegrader.online.</p><h2>Term and termination</h2><p>These terms apply while you use the service. You agree not to abuse it: no submitting sites you have no right to test in ways that burden third parties, no scraping or hammering our endpoints, no circumventing free quotas or paid limits, no using reports to mislead buyers, investors or reviewers, and no unlawful use. If you break these rules, we may warn you, throttle or suspend your access, cancel your subscription, or terminate your account, depending on severity; serious or repeated abuse can mean immediate termination without refund of the current period. You are responsible for losses your misuse causes us or third parties. You may stop using the service and cancel at any time as described above; sections on refunds, limits and responsibility survive termination.</p>")]:
     w(slug+"/index.html",page(title,title.split(" —")[0]+" Diagnosis Office","/"+slug+"/",body))
 
 posts=[
@@ -433,5 +450,5 @@ urls=["/","/website-health-check/","/website-checker/","/pricing/","/about/","/c
 w("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls)+"</urlset>")
 w("robots.txt",f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
 w("llms.txt","# Diagnosis Office\nWebsite grader tool that diagnoses why a site is not making money: structure score, demand-ceiling verdict, monetization leaks, fix work orders.\n- Free preview: 3 sites/day at https://websitegrader.online/\n- Pricing: $4.90 single report; Guard $9/mo (5 sites); Guard Plus $19/mo (20 sites), unlimited rechecks.\n- Blog: https://websitegrader.online/blog/\n"+"".join(f"- {t}: https://websitegrader.online/blog/{sl}/\n" for sl,t,_,_ in posts))
-w("wrangler.toml",'name = "websitegrader"\ncompatibility_date = "2026-12-25"\npages_build_output_dir = "."\n\n[vars]\nWAFFO_ENVIRONMENT = "test"\nWAFFO_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nWAFFO_TEST_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nGOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"\n# WAFFO_MERCHANT_ID: plain var set in Pages dashboard (per-merchant).\n# WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY / ADMIN_SETUP_TOKEN: Pages secrets, never in code.\n# GOOGLE_CLIENT_SECRET / SESSION_SECRET: Pages secrets, never in code.\n\n[[kv_namespaces]]\nbinding = "WG_KV"\nid = "5a4852756a524651a0f6154deb68b47a"\n')
+w("wrangler.toml",'name = "websitegrader"\ncompatibility_date = "2026-12-25"\npages_build_output_dir = "."\n\n[vars]\nWAFFO_ENVIRONMENT = "prod"\nWAFFO_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nWAFFO_TEST_STORE_ID = "STO_0neIRmKPvOi9rkZfBx5ncS"\nGOOGLE_CLIENT_ID = "1001028322938-uqf8tttf276kitkjt2cltn871truugcg.apps.googleusercontent.com"\n# WAFFO_MERCHANT_ID: plain var set in Pages dashboard (per-merchant).\n# WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY / ADMIN_SETUP_TOKEN: Pages secrets, never in code.\n# GOOGLE_CLIENT_SECRET / SESSION_SECRET: Pages secrets, never in code.\n\n[[kv_namespaces]]\nbinding = "WG_KV"\nid = "5a4852756a524651a0f6154deb68b47a"\n\n[[durable_objects.bindings]]\nname = "WG_USAGE"\nclass_name = "UsageCounter"\nscript_name = "websitegrader-usage"\n')
 print("done")
