@@ -10,6 +10,7 @@
 // WAFFO_TEST_PRIVATE_KEY / WAFFO_PRIVATE_KEY (Pages secret, never in
 // code); WAFFO_MERCHANT_ID + WAFFO_STORE_ID are plain vars.
 import { parseSiteUrl, runDiagnosis } from "./diagnose-core.js";
+import { rechecksLeft, boundSites, reserveRecheck, reserveSite } from "./usage.js";
 import { readSession, loadUser, userKey, kvPut as authKvPut, accountSummary } from "./auth.js";
 
 export const SITE_ORIGIN = "https://websitegrader.online";
@@ -141,8 +142,10 @@ export async function waffoCheckout(request, env) {
   let body = {}; try { body = await request.json(); } catch { /* default */ }
   const tier = body.tier;
   if (!TIERS[tier]) return json({ error: "unknown_tier" }, 400);
-  const email = String(body.email || "").trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "email_required" }, 400);
+  const session = await readSession(request, env).catch(() => null);
+  let email = session ? String(session.email || "").trim().toLowerCase()
+    : String(body.email || "").trim().toLowerCase();
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) email = "";
   const mode = waffoMode(env);
   if (mode.test && email !== WAFFO_OWNER && email !== REVIEWER)
     return json({ error: "test_mode_owner_only", environment: "test" }, 403);
@@ -155,17 +158,15 @@ export async function waffoCheckout(request, env) {
     const run = await kvJson(env, `run:${body.runId}`).catch(() => null);
     if (run) { runId = String(body.runId); host = host || run.host; }
   }
-  if (tier === "single" && !host) return json({ error: "site_required", hint: "Run the free preview first, then unlock that site's report." }, 400);
   const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
   const accessToken = crypto.randomUUID() + crypto.randomUUID().replace(/-/g, "");
-  const session = await readSession(request, env).catch(() => null);
   const order = { id: orderId, email, tier, host, runId, amount: TIERS[tier].amount,
     claimed_by: session ? session.email : null,
     token_hash: await sha256hex(accessToken), status: "pending",
     environment: mode.environment, test_mode: mode.test, created_at: new Date().toISOString() };
   await kvPut(env, `waffo:order:${orderId}`, order);
   const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
-    productId: setup.products[tier], currency: "USD", buyerEmail: email,
+    productId: setup.products[tier], currency: "USD", ...(email ? { buyerEmail: email } : {}),
     orderMerchantExternalId: orderId,
     metadata: { tier, email, host: host || "", environment: mode.environment },
   });
@@ -255,6 +256,8 @@ export async function waffoWebhook(request, env) {
   order.entitlement = {
     tier: order.tier, site_cap: t.siteCap,
     sites: prev.sites || (order.host ? [order.host] : []),
+    // Frozen legacy baseline only: live recheck usage is counted from
+    // used:{orderId}:{uuid} keys (see usage.js), never decremented here.
     rechecks_left: prev.rechecks_left ?? t.rechecks,
     expires_at: base + t.days * dayMs,
     environment: hookEnv,
@@ -281,20 +284,27 @@ async function authedOrder(request, env, body) {
   if (session && order.claimed_by === session.email) return order;
   return null;
 }
-function entitlementView(order) {
+// Sites/rechecks are derived from unique usage keys (usage.js), not
+// from counters inside the order record, so stale KV reads of the
+// order can never resurrect spent rechecks or unbind sites.
+async function entitlementView(env, order) {
   const e = order.entitlement || null;
   return { tier: order.tier, status: order.status, host: order.host,
-    site_cap: e?.site_cap ?? TIERS[order.tier].siteCap, sites: e?.sites || [],
-    rechecks_left: e?.rechecks_left ?? null, expires_at: e?.expires_at || null,
+    site_cap: e?.site_cap ?? TIERS[order.tier].siteCap,
+    sites: e ? await boundSites(env, order) : [],
+    rechecks_left: e ? await rechecksLeft(env, order, TIERS[order.tier].rechecks) : null,
+    expires_at: e?.expires_at || null,
     environment: order.environment };
 }
 export async function reportAccess(request, env) {
   if (!kv(env)) return json({ error: "kv_not_bound" }, 503);
   const order = await authedOrder(request, env, null);
   if (!order) return json({ error: "bad_access_token" }, 401);
-  if (order.status !== "credited") return json({ paid: false, ...entitlementView(order) });
+  if (order.status !== "credited") return json({ paid: false, ...(await entitlementView(env, order)) });
   if ((order.entitlement?.expires_at || 0) < Date.now())
-    return json({ paid: true, expired: true, ...entitlementView(order) });
+    return json({ paid: true, expired: true, ...(await entitlementView(env, order)) });
+  if (!order.host && !order.runId)
+    return json({ paid: true, needs_site: true, ...(await entitlementView(env, order)) });
   let report = null;
   if (order.runId) report = await kvJson(env, `run:${order.runId}`).catch(() => null);
   if (!report && order.host) {
@@ -305,11 +315,13 @@ export async function reportAccess(request, env) {
       order.runId = runId; await kvPut(env, `waffo:order:${order.id}`, order);
     }
   }
-  return json({ paid: true, ...entitlementView(order), report });
+  return json({ paid: true, ...(await entitlementView(env, order)), report });
 }
 
-// Recheck: single = same site, counts down 2 within 30 days;
-// Guard/Plus = unlimited, sites capped at 5/20.
+// Recheck: single = same site, 2 rechecks within 30 days; Guard/Plus =
+// unlimited, sites capped at 5/20. Check-and-reserve runs in a Durable
+// Object (usage.js) before the diagnosis, rolled back on failure —
+// KV counters/list lag ~60s and let rapid rechecks replay past the cap.
 export async function recheck(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   let body = {}; try { body = await request.json(); } catch { /* default */ }
@@ -317,24 +329,33 @@ export async function recheck(request, env) {
   if (!order) return json({ error: "bad_access_token" }, 401);
   if (order.status !== "credited" || !order.entitlement) return json({ error: "not_paid" }, 402);
   const e = order.entitlement;
-  if (e.expires_at < Date.now()) return json({ error: "expired", ...entitlementView(order) }, 402);
+  if (e.expires_at < Date.now()) return json({ error: "expired", ...(await entitlementView(env, order)) }, 402);
   const p = parseSiteUrl(body.url || order.host || "");
   if (p.error) return json({ error: p.error }, 400);
-  if (order.tier === "single") {
+  let reservation = null;
+  if (order.tier === "single" && !order.host) {
+    // Bought from pricing before running a preview: bind now, this first
+    // diagnosis is the report itself and does not consume a recheck.
+  } else if (order.tier === "single") {
     if (p.host !== order.host) return json({ error: "single_site_only", host: order.host }, 403);
-    if ((e.rechecks_left ?? 0) <= 0) return json({ error: "rechecks_exhausted", ...entitlementView(order) }, 402);
-  } else if (!e.sites.includes(p.host) && e.sites.length >= e.site_cap) {
-    return json({ error: "site_cap_reached", ...entitlementView(order) }, 403);
+    reservation = await reserveRecheck(env, order, TIERS.single.rechecks);
+    if (!reservation.ok)
+      return json({ error: "rechecks_exhausted", ...(await entitlementView(env, order)) }, 402);
+  } else {
+    reservation = await reserveSite(env, order, p.host, e.site_cap);
+    if (!reservation.ok)
+      return json({ error: "site_cap_reached", ...(await entitlementView(env, order)) }, 403);
   }
   const report = await runDiagnosis(p.host, p.origin);
-  if (report.error) return json({ error: report.error }, report.status || 502);
-  if (order.tier === "single") e.rechecks_left -= 1;
-  else if (!e.sites.includes(p.host)) e.sites.push(p.host);
+  if (report.error) {
+    if (reservation) await reservation.release().catch(() => {});
+    return json({ error: report.error }, report.status || 502);
+  }
   const runId = crypto.randomUUID();
   await kvPut(env, `run:${runId}`, report, { expirationTtl: 2592000 });
   order.runId = runId; order.host = p.host;
   await kvPut(env, `waffo:order:${order.id}`, order);
-  return json({ paid: true, ...entitlementView(order), report });
+  return json({ paid: true, ...(await entitlementView(env, order)), report });
 }
 
 export async function payStatus(env) {
