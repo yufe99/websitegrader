@@ -6,5 +6,103 @@
 </head><body><header><nav class="nav"><a class="logo" href="/">Diagnosis<span>Office</span></a>
 <a href="/website-health-check/">Health Check</a><a href="/website-checker/">Checker</a><a href="/seo-website-grader/">SEO Grader</a><a href="/blog/">Blog</a><a href="/pricing/">Pricing</a><span class="sp"></span>
 <a href="/">EN</a><a href="/zh/">中文</a><span class="acct" id="acct"></span><a class="btn" style="padding:9px 16px" href="/#tool">Grade my site</a></nav></header>
-<main><h1>Robots.txt + Noindex: The Silent Traffic Killer</h1><p>One of our video tools served a meta noindex,nofollow tag and a robots.txt Disallow: / at the same time — a preview build baked into production.</p><h2>Why it happens</h2><p>Templates hand-write meta tags while frameworks also emit them; preview environments leak into production builds; merges restore old files.</p><h2>Checklist</h2><ul><li>Fetch your homepage and count robots meta tags. Exactly one, saying index,follow.</li><li>Fetch /robots.txt. No blanket Disallow on production.</li><li>After every deploy, merge or restore, recheck both — plus pricing and payment status.</li></ul><p>Our inspector checks this on every diagnosis. <a href='/website-health-check/'>Run a health check</a>.</p></main><footer><nav class="nav"><span>© 2026 Diagnosis Office</span><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pricing/">Pricing</a><a href="/seo-website-grader/">SEO Website Grader</a><a href="/website-health-check/">Health Check</a><a href="/website-checker/">Website Checker</a><span>hello@websitegrader.online</span></nav></footer>
+<main>
+<h1>Robots.txt + Noindex: The Silent Traffic Killer</h1>
+<p class='lede'>If your site is not in Google and you have never seen a penalty notice, the usual cause is a contradiction: a <code>robots.txt</code> <code>Disallow</code> and a <code>meta robots noindex</code> that block the page twice. Both are silent, both are easy to miss, and both are fixable in about ten minutes.</p>
+<section class='tool' aria-label='Check your indexing signals now'>
+  <h2 style='margin-top:0'>Check your site</h2>
+  <p class='note'>Paste your URL to open the health check’s indexing diagnostic.</p>
+  <form action='/website-health-check/#tool' method='get'>
+    <input type='url' name='url' placeholder='yoursite.com' aria-label='Website URL' required>
+    <button class='btn' type='submit'>Check indexing</button>
+  </form>
+</section>
+<h2>Worked example: from input to verdict</h2>
+<p>Run this on the URL that is missing from Google. Each command is one we would type, and the verdict tells you which signal is blocking.</p>
+<pre style='background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;line-height:1.5'><code># 1. The page you want indexed
+https://yourdomain.example/
+
+# 2. Fetch the homepage and look for a robots meta tag
+curl -s https://yourdomain.example/ | grep -i robots
+# &lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;      ← blocks indexing
+
+# 3. Fetch robots.txt
+curl -s https://yourdomain.example/robots.txt
+# User-agent: *
+# Disallow: /                                     ← blocks indexing
+
+# Verdict
+# Any one signal blocks the page. Both here → page is not in Google.</code></pre>
+<p><strong>Why this is the verdict:</strong> Google indexes a page only when no directive says no. A <code>meta robots noindex</code> is a page-level instruction. A <code>robots.txt</code> <code>Disallow</code> is a crawl-level instruction. When both exist, Google has two independent reasons to skip the URL, so the page disappears even though the rest of the site is healthy.</p>
+<h2>1. The symptom: indexing and traffic disappear</h2>
+<p>The first thing you notice is usually one page. You search Google for your brand name and your homepage is not there. Then you search a phrase you used to rank for and it is gone too. You run <code>site:yourdomain.example</code> and the result count is far lower than the number of pages you published — or it is empty.</p>
+<p>Traffic is the second clue. Organic clicks fall for a few weeks, then settle near zero. The site still loads and looks normal, so you keep publishing — and the pages keep being left out.</p>
+<p>The third clue is in Search Console. Page Indexing shows the reasons <strong>Blocked by robots.txt</strong> and <strong>Excluded by “noindex” tag</strong>. These are not penalties — they are signals the site sends itself, and they are the two we are about to find.</p>
+<h2>2. Why both signals appear at the same time</h2>
+<p>The two signals usually come from different parts of the stack, which is why fixing one does not bring the page back.</p>
+<ul>
+<li><strong>A preview build shipped to production.</strong> A build script meant for staging writes <code>meta name=&quot;robots&quot; content=&quot;noindex&quot;</code> on every page, and the same project’s <code>robots.txt</code> carries <code>Disallow: /</code> because it was generated for a private preview. Deploy that build to production and the two signals travel together.</li>
+<li><strong>Two layers of the CMS disagree.</strong> A theme hard-codes a <code>meta robots</code> tag while a plugin injects another. The theme says <code>index,follow</code>; the plugin says <code>noindex</code>. Google applies the most restrictive tag it receives, so the page is excluded even though your template looks correct.</li>
+<li><strong>A maintenance or “coming soon” plugin.</strong> These often set <code>Disallow: /</code> in <code>robots.txt</code> and a <code>noindex</code> meta as a double lock. When the site goes live the plugin is disabled, but its settings are left behind.</li>
+<li><strong>A merge or restore.</strong> You merge a feature branch into main. The branch was created before the site was public, and its <code>robots.txt</code> still blocks crawlers. The merge silently replaces the production file.</li>
+</ul>
+<p>Both signals can also sit on different pages: one page has a <code>noindex</code> because it is a duplicate, another has a robots rule because it is a staging copy. Google skips each, and your site slowly stops appearing.</p>
+<h2>3. Real case: a preview build shipped to production</h2>
+<p>One of our video tools stopped appearing in search in late 2025. The dashboard still worked, the player still loaded, and paying users kept logging in — the problem only showed up in Google. A colleague asked why the tool had no organic traffic after months live.</p>
+<p>We opened the homepage source in the browser. In the head we found:</p>
+<pre style='background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;line-height:1.5'><code>&lt;meta name=&quot;robots&quot; content=&quot;noindex,nofollow&quot;&gt;</code></pre>
+<p>Then we fetched <code>/robots.txt</code> and found:</p>
+<pre style='background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;line-height:1.5'><code>User-agent: *
+Disallow: /</code></pre>
+<p>Both signals were on the same URL. A preview build had been deployed a month earlier: its build script writes <code>noindex,nofollow</code> on every page and its <code>robots.txt</code> blocks the whole site. Nobody noticed because the pages looked fine.</p>
+<p>We fixed it in one deploy: removed the <code>robots.txt</code> block, changed the build script so it only emits <code>noindex</code> for non-production hosts, and replaced the meta tag with <code>index,follow</code>. The tool came back within about ten days and has been ranking again since.</p>
+<h2>4. Three-step check: meta, robots, index status</h2>
+<p>Do these in order. Steps 1 and 2 find the cause; step 3 shows how deep the damage already is.</p>
+<h3>Step 1 — read the meta robots tag</h3>
+<p>Open the page source and search for <code>robots</code>. Count every <code>&lt;meta name=&quot;robots&quot;&gt;</code> tag. If there is more than one, Google combines them and keeps the most restrictive, so one stray <code>noindex</code> beats a correct <code>index,follow</code>. The line you want is nothing at all, or:</p>
+<pre style='background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;line-height:1.5'><code>&lt;meta name=&quot;robots&quot; content=&quot;index,follow&quot;&gt;</code></pre>
+<p>The line that kills the page is:</p>
+<pre style='background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;line-height:1.5'><code>&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;</code></pre>
+<p><code>noindex</code> is page-level: it tells Google not to show the page, but crawlers can still fetch it. That is why traffic can disappear while the page looks fine.</p>
+<h3>Step 2 — read robots.txt</h3>
+<p>Open <code>/robots.txt</code> and look for a <code>Disallow</code> that covers the URL. The most damaging line is a blanket block:</p>
+<pre style='background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;line-height:1.5'><code>User-agent: *
+Disallow: /</code></pre>
+<p>A single <code>Disallow: /private/</code> only blocks that folder. A blanket <code>Disallow: /</code> blocks the whole site. Also check for an empty <code>Disallow:</code> — some generators write one, which tells you the file is produced by a tool you should review.</p>
+<h3>Step 3 — check the index status</h3>
+<p>Open Search Console → URL Inspection, paste the URL, and run the test. Read the result:</p>
+<ul>
+<li><strong>URL is on Google</strong> — the page is indexable. If it is still missing from results, the cause is something else, like content quality or a canonical conflict.</li>
+<li><strong>Blocked by robots.txt</strong> — step 2 is your cause.</li>
+<li><strong>Excluded by “noindex” tag</strong> — step 1 is your cause.</li>
+<li><strong>Discovered, currently not indexed</strong> or <strong>Crawled, currently not indexed</strong> — the signals are gone but Google has not recrawled yet. That is the normal wait after a fix.</li>
+</ul>
+<p>If you do not have Search Console, a <code>site:yourdomain.example</code> search confirms the symptom, though not the reason.</p>
+<h2>5. The fix and the post-deploy checklist</h2>
+<p>The fix is two small edits, but the deploy is where these bugs usually come back.</p>
+<h3>Remove the page-level block</h3>
+<p>Delete the <code>&lt;meta name=&quot;robots&quot; content=&quot;noindex&quot;&gt;</code> tag, or change it to <code>index,follow</code> if the template requires one. If a build script writes it, move the condition so it only writes for staging and preview hosts.</p>
+<h3>Fix robots.txt</h3>
+<p>Remove the <code>Disallow: /</code> line, or replace it with rules that allow the public site. If the file came from a preview or maintenance generator, stop deploying it.</p>
+<h3>After every deploy, merge or restore</h3>
+<ul>
+<li>Fetch the homepage and count the robots meta tags. You want exactly zero or one, and the value must be <code>index,follow</code> or absent.</li>
+<li>Fetch <code>/robots.txt</code>. No blanket <code>Disallow</code> on production.</li>
+<li>Open a couple of deep pages, not just the homepage — a <code>noindex</code> can live on a category template.</li>
+<li>Check the sitemap still lists the page and that the URL is reachable.</li>
+<li>Run a health check on the live site and confirm the indexing signal is clear.</li>
+</ul>
+<h2>6. Troubleshooting: duplicate tags, plugin output and caches</h2>
+<p>Sometimes the obvious fix does not work. These are the three reasons we see it fail.</p>
+<h3>More than one meta tag</h3>
+<p>Your source may contain one <code>&lt;meta name=&quot;robots&quot;&gt;</code>, but the rendered page has two because a plugin injects another. Google reads the final served HTML, so the plugin wins. Find it by viewing the page with JavaScript disabled. If you use an SEO plugin, check its per-page and archive settings — many have a “noindex this category” or “noindex this tag” option you never opened.</p>
+<h3>Robots.txt written by a plugin or a build step</h3>
+<p>Some plugins generate <code>robots.txt</code> from a setting, and some static hosts write it from a file in the build. If you edit the file and it comes back, it is being regenerated. Find the generator and fix the setting, not the output.</p>
+<h3>Stale cached HTML</h3>
+<p>Cloudflare or your host may serve a cached copy of the old page with <code>noindex</code> after you deployed the fix. Google crawls the copy it receives, so the old tag keeps the page out. Purge the cache for the affected URLs and re-fetch with <code>curl -I</code> to confirm the new HTML is served.</p>
+<h2>7. Recheck with our health check</h2>
+<p>After you deploy the fix, run the live URL through our <a href='/website-health-check/'>Website Health Check</a>. The indexing-signal check reads the served HTML and <code>robots.txt</code> the way a crawler would, and it flags a <code>noindex</code> meta or a blanket <code>Disallow</code> as a silent block. That is a second, independent confirmation that the page is now indexable.</p>
+<p>Then give Google time. Recrawling is not instant. After a fix, expect the page to move from “Blocked” to “Discovered” to “Indexed” over days, not minutes. Re-submit the URL in Search Console once the cache is clean.</p>
+<p>If the site is still missing after a week, the cause may be deeper than robots signals — content quality, canonical conflicts, or a demand ceiling. Run a <a href='/website-health-check/'>health check</a> and we will tell you which one.</p>
+</main><footer><nav class="nav"><span>© 2026 Diagnosis Office</span><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pricing/">Pricing</a><a href="/seo-website-grader/">SEO Website Grader</a><a href="/website-health-check/">Health Check</a><a href="/website-checker/">Website Checker</a><span>hello@websitegrader.online</span></nav></footer>
 <script src="/assets/app.js?v=20261226-noprompt" defer></script></body></html>
