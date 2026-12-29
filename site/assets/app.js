@@ -101,7 +101,12 @@ ${tp.evidence?'<p class="note">Evidence: '+esc(tp.evidence)+'</p>':''}
 ${probedHtml}<p class="note">${recheckNote}</p>
 <div class="lock"><b>${locked>0?locked+(locked===1?' more issue locked':' more issues locked'):'Full evidence locked'}</b>
 <p class="note">The full report includes every issue with evidence, fix work orders you can paste to your AI, and competitor ceiling data. Free checks only public structure; paid reports use demand data.</p>
-<p><button class="btn" onclick="checkout('single')">Unlock full report — $4.90</button> <button class="btn ghost" onclick="checkout('guard')">Become a Guard — $9/mo</button></p></div></div>`;
+<p><button class="btn" onclick="checkout('single')">Unlock full report — $4.90</button> <button class="btn ghost" onclick="checkout('guard')">Become a Guard — $9/mo</button></p>
+<p class="note">Secure checkout by Waffo. If a paid report cannot be generated, it is refunded in full.</p></div>
+<div class="sharecard"><b>${ZH?'分享这份成绩单':'Share this result'}</b><p class="note">${esc(d.host)} · ${d.score}/100 · ${esc(d.verdict)}</p>
+<div class="rowbtns"><button class="btn ghost" type="button" onclick="shareResult()">Share / copy summary</button><button class="btn ghost" type="button" onclick="downloadCard()">Download result card (PNG)</button></div>
+<p class="note" id="sharemsg" role="status"></p></div></div>`;
+window.__wgShare={host:d.host,score:d.score,verdict:d.verdict,coverage:d.coverage,issues:d.totalIssues};
 }catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
 const f=document.getElementById('diagform');if(f)f.addEventListener('submit',runDiag);
 let lastRun=null;
@@ -199,3 +204,27 @@ async function loadAccount(){
   if(so)so.addEventListener('click',async()=>{await fetch('/api/auth/logout',{method:'POST'});location.reload()});
 }
 loadAccount();
+
+/* ---- audit 2026-12-29: result share card + email capture (real KV via /api/interest) ---- */
+function shareText(){const s=window.__wgShare||{};return (s.host||'My site')+' scored '+(s.score??'—')+'/100 on Diagnosis Office — '+(s.verdict||'')+' Grade yours free: https://websitegrader.online/'}
+async function shareResult(){const m=document.getElementById('sharemsg');const text=shareText();
+try{if(navigator.share){await navigator.share({title:'Diagnosis Office result',text,url:'https://websitegrader.online/'});if(m)m.textContent='Shared.';return}}catch(e){if(e&&e.name==='AbortError')return}
+try{await navigator.clipboard.writeText(text);if(m)m.textContent='Summary copied — paste it anywhere.'}catch(e){if(m)m.textContent=text}}
+function downloadCard(){const s=window.__wgShare||{};const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
+x.fillStyle='#0d1512';x.fillRect(0,0,1200,630);x.strokeStyle='#37d67a';x.lineWidth=6;x.strokeRect(24,24,1152,582);
+x.fillStyle='#a7bcae';x.font='600 34px system-ui,sans-serif';x.fillText('Diagnosis Office · websitegrader.online',64,110);
+x.fillStyle='#eef7f1';x.font='800 64px system-ui,sans-serif';x.fillText(String(s.host||'Your site').slice(0,28),64,210);
+x.fillStyle='#37d67a';x.font='900 190px system-ui,sans-serif';x.fillText(String(s.score??'—'),64,430);
+x.fillStyle='#a7bcae';x.font='600 40px system-ui,sans-serif';x.fillText('/100 public-structure score · '+(s.coverage??'—')+'% coverage · '+(s.issues??'—')+' issues',64,500);
+x.fillStyle='#eef7f1';x.font='600 36px system-ui,sans-serif';
+const words=String(s.verdict||'').split(' ');let line='',yy=560;for(const w of words){if((line+' '+w).length>58){x.fillText(line,64,yy);yy+=44;line=w}else line=line?line+' '+w:w}if(line&&yy<620)x.fillText(line,64,yy);
+const a=document.createElement('a');a.download='diagnosis-'+String(s.host||'site').replace(/[^a-z0-9.-]/gi,'_')+'.png';a.href=c.toDataURL('image/png');a.click();
+const m=document.getElementById('sharemsg');if(m)m.textContent='Result card downloaded.'}
+document.querySelectorAll('.capture-form').forEach(form=>{form.addEventListener('submit',async(e)=>{e.preventDefault();
+const email=form.querySelector('input[name=email]').value.trim();const msg=form.querySelector('.capture-msg');
+if(msg)msg.textContent='Saving…';
+try{const r=await fetch('/api/interest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tier:'notify',email,source:location.pathname})});
+const d=await r.json().catch(()=>({}));
+if(r.ok&&d.ok){form.querySelector('input[name=email]').value='';if(msg)msg.textContent='Saved — we will email you when new checks launch.'}
+else if(msg)msg.textContent='Could not save that email. Check it and try again.'}
+catch(err){if(msg)msg.textContent='Network error. Try again.'}})});
