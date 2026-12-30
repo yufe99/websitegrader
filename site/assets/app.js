@@ -2,6 +2,21 @@
 
 const ZH=document.documentElement.lang.startsWith('zh');
 
+/* Shared first-party measurement helper. Preview events remain local only. */
+function trackShipsiteEvent(name,props){
+  if(!/^[a-z][a-z0-9_]{1,39}$/.test(name))return;
+  const event={name,path:location.pathname,props:props||{},sid:''};
+  window.__shipsiteEvents=window.__shipsiteEvents||[];
+  window.__shipsiteEvents.push({name:event.name,path:event.path,at:new Date().toISOString()});
+  if(location.hostname==='websitegrader.online'||location.hostname==='www.websitegrader.online'){
+    const body=JSON.stringify(event);
+    if(navigator.sendBeacon){navigator.sendBeacon('/api/_site/events',new Blob([body],{type:'application/json'}));return}
+    fetch('/api/_site/events',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{});
+  }
+}
+window.trackShipsiteEvent=trackShipsiteEvent;
+window.addEventListener('pageshow',()=>trackShipsiteEvent('page_view',{entrance:true}));
+
 /* Production analytics fallback: keep the supplied public IDs available in static code. */
 (function(){
   if(location.hostname!=='websitegrader.online'&&location.hostname!=='www.websitegrader.online')return;
@@ -81,7 +96,7 @@ office.innerHTML='<div class="walldecor" aria-hidden="true"><div class="whiteboa
 +'<div class="stamp" id="stamp">'+(ZH?'已诊断':'DIAGNOSED')+'</div>';
 const idle=()=>{const i=Math.floor(Math.random()*6);say(i,workers[i].idle[0])};
 banterTimer=setInterval(idle,5200)}
-async function runDiag(e){e.preventDefault();const url=document.getElementById('url').value.trim();const out=document.getElementById('result');out.innerHTML=ZH?'<p>办公室开工了…</p>':'<p>Office is on it…</p>';
+async function runDiag(e){e.preventDefault();const url=document.getElementById('url').value.trim();const out=document.getElementById('result');out.innerHTML=ZH?'<p>办公室开工了…</p>':'<p>Office is on it…</p>';trackShipsiteEvent('task_start',{});
 clearInterval(banterTimer);const stamp=document.getElementById('stamp');if(stamp)stamp.classList.remove('hit');
 let stage=0;const t0=Date.now();const tick=setInterval(()=>{const done=Math.min(6,stage);setScore(Math.round(done/6*100)+'%',ZH?'办公室进度':'Office progress',0,done+'/6',((Date.now()-t0)/1000).toFixed(1)+'s',done/6*100)},300);const activate=()=>{workers.forEach((w,i)=>{const el=document.getElementById('w'+i);if(!el)return;el.className='worker'+(i<stage?' done':i===stage?' working':'');el.querySelector('.lamp-label').textContent=i<stage?(ZH?'全部通过':'All clear'):i===stage?(ZH?'工作中':'Working'):(ZH?'等待中':'Waiting');setProg(i,i<stage?100:i===stage?60:0,i===stage?(ZH?ROLES[i].stepZh:ROLES[i].step):undefined)});say(stage,workers[stage].work,2600);const tk=document.getElementById('ticker');if(tk)tk.textContent=workers[stage].name+' · '+workers[stage].work;stage=(stage+1)%7};
 activate();stageTimer=setInterval(activate,1500);
@@ -92,7 +107,7 @@ if(r.ok)setScore(d.score,ZH?'公开结构分 · 覆盖 '+d.coverage+'%':'Public-
 if(stamp&&r.ok)setTimeout(()=>stamp.classList.add('hit'),250);
 say(5,r.ok?(ZH?'判决如下，盖章！':'Verdict below. Stamped!'):(ZH?'这站查不了，看下面。':'Cannot check that one — see below.'),4200);
 setTimeout(()=>say(0,d.quips&&d.quips[0]?d.quips[0]:workers[0].idle[0]),1400);
-lastRun={runId:d.runId,host:d.host};if(!r.ok){out.innerHTML=`<div class="lock"><b>${d.error||'Could not diagnose that site.'}</b><p class="note">Free preview: 3 different sites per day. Rechecking the same site is free.</p></div>`;return}
+lastRun={runId:d.runId,host:d.host};if(!r.ok){trackShipsiteEvent('task_error',{reason:d.error||'provider_error'});out.innerHTML=`<div class="lock"><b>${d.error||'Could not diagnose that site.'}</b><p class="note">Free preview: 3 different sites per day. Rechecking the same site is free.</p></div>`;return}
 const tp=typeof d.topProblem==='object'?d.topProblem:{title:d.topProblem,basis:'inferred',evidence:''};
 const locked=Math.max(0,d.totalIssues-1);
 const probedHtml=d.probed?'<p class="note">'+(ZH?'付费路径探测：':'Paid-path probes: ')+d.probed.map(p=>esc(p.path)+' → '+p.status+(p.signal?' ✓'+(p.prices&&p.prices.length?' '+esc(p.prices.join(', ')):''):'')).join(' · ')+'</p>':'';
@@ -116,8 +131,8 @@ ${probedHtml}<p class="note">${recheckNote}</p>
 <div class="sharecard"><b>${ZH?'分享这份成绩单':'Share this result'}</b><p class="note">${esc(d.host)} · ${d.score}/100 · ${esc(d.verdict)}</p>
 <div class="rowbtns"><button class="btn ghost" type="button" onclick="shareResult()">Share / copy summary</button><button class="btn ghost" type="button" onclick="downloadCard()">Download result card (PNG)</button></div>
 <p class="note" id="sharemsg" role="status"></p></div></div>`;
-window.__wgShare={host:d.host,score:d.score,verdict:d.verdict,coverage:d.coverage,issues:d.totalIssues};
-}catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
+window.__wgShare={host:d.host,score:d.score,verdict:d.verdict,coverage:d.coverage,issues:d.totalIssues};trackShipsiteEvent('task_complete',{});
+}catch(err){clearInterval(stageTimer);clearInterval(tick);workers.forEach((w,i)=>{document.getElementById('w'+i).className='worker'});trackShipsiteEvent('task_error',{reason:'provider_error'});out.innerHTML=ZH?'<p>网络错误，再试一次。</p>':'<p>Network error. Try again.</p>'}}
 const f=document.getElementById('diagform');if(f)f.addEventListener('submit',runDiag);
 let lastRun=null;
 async function checkout(tier){
