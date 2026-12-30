@@ -39,7 +39,7 @@ function sanitizePath(value) {
 function sanitizeProps(value) {
   if (value === undefined) return {};
   if (!isPlainObject(value)) return null;
-  if (Object.keys(value).length > 20) return null;\n
+  if (Object.keys(value).length > 20) return null;
   const props = {};
   for (const [key, item] of Object.entries(value)) {
     if (!/^[a-z][a-z0-9_.-]{0,39}$/.test(key)) return null;
