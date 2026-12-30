@@ -1,6 +1,16 @@
 
 
 const ZH=document.documentElement.lang.startsWith('zh');
+
+/* Production analytics fallback: keep the supplied public IDs available in static code. */
+(function(){
+  if(location.hostname!=='websitegrader.online'&&location.hostname!=='www.websitegrader.online')return;
+  if(window.clarity)return;
+  var script=document.createElement('script');
+  script.async=true;
+  script.src='https://www.clarity.ms/tag/zzdcn5mpkk';
+  document.head.appendChild(script);
+})();
 /* Diagnosis Office scene — faithful port of Space website-diagnosis-office (office.tsx + App.tsx office section) */
 const ROLES=[
 {id:'scout',name:'Maya',nameZh:'梅娅',title:'Demand Scout',titleZh:'需求侦察员',shirt:'#2e9e5b',skin:'#f2c297',hair:'#3a2a1c',hairStyle:'bun',prop:'magnifier',idle:"Coffee's ready. Give me a URL to hunt.",idleZh:'咖啡好了，给我个网址去侦察。',work:'Sniffing out what buyers actually search…',workZh:'在嗅买家到底搜什么…',step:'Searching your core phrase',stepZh:'查核心词'},
