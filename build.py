@@ -425,7 +425,7 @@ seo_body=f"""<h1>SEO website grader</h1>
 <p>We diagnose and write the work orders; we never modify your site, and we never promise rankings or revenue — only verifiable intermediate metrics: indexed or not, reachable or not, priced or not.</p>
 <h2>Related checks</h2>
 <p><a href="/website-health-check/">Website health check</a> · <a href="/website-checker/">Website checker</a> · <a href="/pricing/">Pricing</a> · <a href="/blog/">Diagnosis blog</a></p>"""
-w("seo-website-grader/index.html",page("SEO Website Grader — Indexing, Robots, Sitemap & Demand Ceiling | Diagnosis Office","Grade your site's SEO foundations — indexing signals, robots.txt, sitemap, inner pages — plus the demand-ceiling verdict tag-checkers skip. Free preview, 3 sites/day.","/seo-website-grader/",seo_body,extra=schema))
+w("seo-website-grader/index.html",page("SEO Website Grader: Free Preview, Checks & Score | Diagnosis Offi","Free preview grades your site's SEO — indexing, robots, sitemap and inner-page structure — then checks whether the traffic could ever make money.","/seo-website-grader/",seo_body,extra=schema))
 
 FAQ="""<h2>FAQ</h2>
 <h3>What does the free preview include?</h3><p>3 different sites per day, no sign-in: structure score, demand-ceiling verdict and the top problem. Rechecking the same site is free.</p>
